@@ -108,8 +108,18 @@ def guide(download=''):
 
 def build(source, output, with_skill=False):
     if output.exists() or output.is_symlink():
-        raise ValueError('Choose a new output directory. Nothing was overwritten.')
-    output.parent.mkdir(parents=True, exist_ok=True)
+        raise ValueError(f'{output} already exists. Nothing was overwritten. Choose a new folder with --output.')
+    for slug, *_ in EDITIONS:
+        if not any((source / slug / name).is_file() for name in ('book.json', 'index.html')):
+            raise ValueError(f'Missing {slug} input. Use the full project ZIP or point --input '
+                             'at a folder containing both dawn and night.')
+    if shutil.which('ffmpeg') is None:
+        raise ValueError('Open demo/index.html to listen without rebuilding. To rebuild, install '
+                         'FFmpeg and check that ffmpeg -version works in this terminal.')
+    try:
+        output.parent.mkdir(parents=True, exist_ok=True)
+    except OSError as exc:
+        raise ValueError('Cannot create the parent folder. Use --output with a writable directory path.') from exc
     books = {}
     with tempfile.TemporaryDirectory(dir=output.parent) as tmp:
         stage = Path(tmp) / 'demo'
@@ -145,7 +155,7 @@ def build(source, output, with_skill=False):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--input', type=Path, default=ROOT / 'demo', help='Folder with dawn and night native books or generated fieldbooks')
-    parser.add_argument('--output', type=Path, default=ROOT / 'build/demo', help='New output folder')
+    parser.add_argument('--output', type=Path, default=ROOT / 'build/demo', help='New output folder (defaults to build/demo)')
     parser.add_argument('--with-skill', action='store_true', help='Include the portable source ZIP and MIT license')
     args = parser.parse_args()
     try:

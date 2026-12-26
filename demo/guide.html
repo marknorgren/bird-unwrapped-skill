@@ -33,16 +33,17 @@ details p{font-size:.95rem;white-space:pre-wrap}
 <h1>Make your own <em>birding recap</em></h1>
 <p>Bird Unwrapped reads a local BirdNET detection CSV. It builds a site you can open offline, with a searchable bird list and charts. Reviewed recordings add a player, a call guide and a mix that follows each bird in turn.</p>
 <h2>Try a silent example</h2>
-<p><a href="https://github.com/marknorgren/bird-unwrapped-skill/archive/refs/heads/main.zip">Download the project</a> and extract it. With Python 3.11 or newer, run this command from the project folder.</p>
+<p>Use the <a href="https://github.com/marknorgren/bird-unwrapped-skill/archive/refs/heads/main.zip">full project ZIP</a> for this example. It includes the demo, tools and sample CSV. Extract it and open a terminal in the folder that contains <code>README.md</code> and <code>tools/</code>. With Python 3.11 or newer, run</p>
 <pre><code>python3 tools/first_build.py</code></pre>
-<p>Open <code>build/first-site/index.html</code>. This small example uses four invented detections. To try again, choose a new destination with <code>--output</code>.</p>
+<p>Open <code>build/first-site/index.html</code>. You should find four invented detections, three species labels and three days with records. To try again, add <code>--output build/another-site</code> to choose a new folder.</p>
 <h2>Bring your own recordings</h2>
 <p>Use one recorder and year per working folder. Match the column names in <code>examples/synthetic.csv</code>. Add a <code>File_Name</code> column for recordings in your private audio folder. Install FFmpeg locally for audio or photos.</p>
-<p>Keep the <code>bird-unwrapped</code> folder intact. You can use it as an agent skill or follow the <a href="https://github.com/marknorgren/bird-unwrapped-skill/blob/main/bird-unwrapped/references/inputs.md">input guide</a> to review, trim and mix your calls yourself.</p>
+<p>The smaller skill ZIP contains the skill and its license. The full project already includes the same <code>bird-unwrapped/</code> folder. Keep its contents together. Point your agent to <code>SKILL.md</code> or run the <a href="https://github.com/marknorgren/bird-unwrapped-skill/blob/main/bird-unwrapped/references/inputs.md">input guide</a> commands from that folder.</p>
 <h2 id="demo">How the demo works</h2>
 <p>Each edition counts a selection of detections from its own recorder. Only the selected samples appear in its totals. The confidence scores refer to the featured clips. The reference portraits were taken separately from the recordings.</p>
-<p>To reproduce the two sample recaps from the project folder, run the command below. The builder audits the embedded data and copies the reviewed recordings without another round of compression.</p>
+<p>For playback, open <code>demo/index.html</code> in a browser. To rebuild both recaps, check that <code>ffmpeg -version</code> works and run the following command from the full project folder.</p>
 <pre><code>python3 tools/build_demo.py --output build/demo</code></pre>
+<p>Open <code>build/demo/index.html</code>. The builder checks the local media and copies it without re-encoding.</p>
 <h2>Before sharing</h2>
 <p>Listen to every excerpt and the entire mix. Withhold speech and identifying sounds. Review photo credits and avoid precise locations, station names, exact recording times and sensitive wildlife observations. Keep raw files, original CSVs and review sheets private.</p>
 <p>Mark uncertain background calls as unconfirmed. Use the <a href="https://github.com/marknorgren/bird-unwrapped-skill/blob/main/bird-unwrapped/references/privacy.md">privacy checklist</a> on the finished site. Only publish recordings and images you have permission to share.</p>
