@@ -3,6 +3,7 @@ import hashlib
 from html.parser import HTMLParser
 import importlib.util
 import json
+import os
 import re
 from pathlib import Path
 import subprocess
@@ -52,7 +53,58 @@ class OfflineRelease(unittest.TestCase):
             again = subprocess.run(command, capture_output=True, text=True)
             self.assertNotEqual(again.returncode, 0)
             self.assertIn('Nothing was overwritten', again.stderr)
+            self.assertIn('--output', again.stderr)
             self.assertEqual(before, file_hashes(output))
+
+    def test_starter_explains_an_invalid_destination(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            parent = Path(tmp) / 'existing file'
+            parent.write_text('keep me')
+            run = subprocess.run(
+                [sys.executable, str(ROOT / 'tools/first_build.py'), '--output', str(parent / 'site')],
+                capture_output=True, text=True)
+            self.assertNotEqual(run.returncode, 0)
+            self.assertNotIn('Traceback', run.stderr)
+            self.assertIn('--output', run.stderr)
+            self.assertEqual(parent.read_text(), 'keep me')
+
+    def test_starter_explains_an_incomplete_project(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tool = Path(tmp) / 'tools/first_build.py'
+            tool.parent.mkdir()
+            tool.write_bytes((ROOT / 'tools/first_build.py').read_bytes())
+            run = subprocess.run([sys.executable, str(tool)], capture_output=True, text=True)
+            self.assertNotEqual(run.returncode, 0)
+            self.assertNotIn('Traceback', run.stderr)
+            self.assertIn('full project', run.stderr.lower())
+            self.assertFalse((Path(tmp) / 'build').exists())
+
+    def test_without_ffmpeg_only_the_demo_rebuild_needs_it(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            clean_env = dict(os.environ, PATH=tmp)
+            silent = Path(tmp) / 'silent example'
+            run = subprocess.run(
+                [sys.executable, str(ROOT / 'tools/first_build.py'), '--output', str(silent)],
+                env=clean_env, cwd=tmp, capture_output=True, text=True)
+            self.assertEqual(run.returncode, 0, run.stderr)
+            self.assertTrue((silent / 'index.html').is_file())
+
+            output = Path(tmp) / 'rebuilt'
+            run = subprocess.run(
+                [sys.executable, str(ROOT / 'tools/build_demo.py'), '--output', str(output)],
+                env=clean_env, cwd=tmp, capture_output=True, text=True)
+            self.assertNotEqual(run.returncode, 0)
+            self.assertIn('ffmpeg -version', run.stderr)
+            self.assertIn('demo/index.html', run.stderr)
+            self.assertNotIn('Traceback', run.stderr)
+            self.assertFalse(output.exists())
+
+    def test_demo_captions_leave_duration_to_the_call_guide(self):
+        for slug, *_ in builder.EDITIONS:
+            book = builder.rendered_book(ROOT / 'demo' / slug)
+            for mix in book['mixes']:
+                for cue in mix['cues']:
+                    self.assertNotRegex(cue['text'], r'^\d+(?:\.\d+)? seconds?\.')
 
     def test_demo_audits_and_reproduces_exactly(self):
         demo = ROOT / 'demo'
