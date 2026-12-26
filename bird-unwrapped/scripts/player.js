@@ -165,7 +165,9 @@ function cueSample(cue){
     // A species can sing more than once. Use the excerpt described by this cue.
     return takes.get(cue.bird)?.find(i=>{
         const clip=clips[i];
-        return !clip.source && clip.month===cue.month && clip.period===cue.period && clip.text===cue.text;
+        if (clip.source || clip.month!==cue.month || clip.period!==cue.period) return false;
+        // The call guide shows duration separately. Earlier excerpt captions include it.
+        return clip.text===cue.text || clip.text.replace(/^\d+(?:\.\d+)? seconds?\.\s+/, "")===cue.text;
     });
 }
 function showCover(name,state,date,sample=first.get(name)){

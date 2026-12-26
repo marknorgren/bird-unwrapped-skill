@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; media-src 'self'; script-src 'sha256-6gKzDu58yDfynZxTz97yuxmlVZCd+jEZhXP7i1zGqWw='; style-src 'unsafe-inline'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; media-src 'self'; script-src 'sha256-eY9M93xv4t5pT8bclgaadXPYg23EM5fudjwJX28K50c='; style-src 'unsafe-inline'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Night on the lake · Bird Unwrapped 2026</title>
 <style>
 *{box-sizing:border-box}
@@ -601,7 +601,9 @@ function cueSample(cue){
     // A species can sing more than once. Use the excerpt described by this cue.
     return takes.get(cue.bird)?.find(i=>{
         const clip=clips[i];
-        return !clip.source && clip.month===cue.month && clip.period===cue.period && clip.text===cue.text;
+        if (clip.source || clip.month!==cue.month || clip.period!==cue.period) return false;
+        // The call guide shows duration separately. Earlier excerpt captions include it.
+        return clip.text===cue.text || clip.text.replace(/^\d+(?:\.\d+)? seconds?\.\s+/, "")===cue.text;
     });
 }
 function showCover(name,state,date,sample=first.get(name)){
