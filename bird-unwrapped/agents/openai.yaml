@@ -1,0 +1,4 @@
+interface:
+  display_name: "Bird Unwrapped"
+  short_description: "Make an offline birding recap from local detections and calls"
+  default_prompt: "Use $bird-unwrapped to turn my local bird detections and recordings into a listening guide. Review missing calls and scan the export for sensitive information before sharing."

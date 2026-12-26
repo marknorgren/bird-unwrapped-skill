@@ -1,0 +1,365 @@
+"""Prepare a private listening queue. Import only explicitly reviewed excerpts."""
+import argparse
+import array
+from collections import defaultdict
+import csv
+from datetime import datetime
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import wave
+
+import ambience
+from fieldbook import (convert, digest, integer, number, read_csv, require, safe,
+                       validate, THEMES)
+
+RATE = ambience.RATE
+
+
+def local(directory, name):
+    # File_Name is untrusted. Never follow a link or traverse a directory.
+    require(type(name) is str and 1 <= len(name) <= 220 and not name.startswith(".")
+            and re.fullmatch(r"[\w .()':-]+\.(?:mp3|wav)", name, re.I), "Use simple WAV or MP3 filenames")
+    path = directory/name
+    require(not path.is_symlink() and not directory.is_symlink(), "Linked input rejected")
+    return path
+
+
+def decode(path, rate=RATE):
+    require(0 < path.stat().st_size <= 64*1024*1024, "Empty or oversized audio")
+    raw = path.read_bytes()
+    ext = path.suffix.lower()[1:]
+    pcm = convert(raw, ext, ["-map","0:a:0","-vn","-t","30","-ac","1","-ar",str(rate),
+                             "-f","s16le","pipe:1"])
+    require(len(pcm) >= rate//2 and any(pcm), "Missing usable sound")
+    return digest(raw),pcm
+
+
+def entries(source, directory, year):
+    missing = 0
+    takes = []
+    with source.open(newline="", encoding="utf-8-sig") as stream:
+        rows = csv.DictReader(stream)
+        require(rows.fieldnames and "File_Name" in rows.fieldnames,"Add a File_Name column to locate audio")
+        for i,row in enumerate(rows,2):
+            stamp = datetime.strptime(row["Date"]+" "+row["Time"], "%Y-%m-%d %H:%M:%S")
+            if stamp.year != year:
+                continue
+            filename = row["File_Name"]
+            if not filename or not local(directory,filename).is_file():
+                missing += 1
+                continue
+            takes.append(dict(row=i, bird=row["Com_Name"].strip(), file=filename, month=stamp.month,
+                              period=stamp.hour//6, score=float(row["Confidence"])))
+    return takes,missing
+
+
+def windows(pcm):
+    width = 3*48000*2
+    last = max(0,len(pcm)-width)
+    for i in sorted(set(range(0,last+1,48000*2))|{last}):
+        yield i/(48000*2),pcm[i:i+width].ljust(width,b"\0")
+
+
+def ranker(folder, birds):
+    """An optional local model yields raw ranks for listening, never acceptance."""
+    try:
+        import numpy as np
+        from ai_edge_litert.interpreter import Interpreter
+    except ImportError:
+        raise ValueError("Optional background ranking needs NumPy and ai-edge-litert. Use manual listening if unavailable.") from None
+    prefix = folder/"BirdNET_GLOBAL_6K_V2.4_Model_FP16"
+    labels = Path(str(prefix)+"_Labels.txt").read_text().splitlines()
+    net = Interpreter(model_path=str(prefix)+".tflite",num_threads=2)
+    net.allocate_tensors()
+    inp, = net.get_input_details()
+    out, = net.get_output_details()
+    require(tuple(inp["shape"])==(1,144000) and tuple(out["shape"])==(1,len(labels)),
+            "Check model version and matching labels")
+    indexes = {b["name"]:labels.index(b["sci"]) for b in birds if b["sci"] in labels}
+
+    def rank(pcm):
+        best = {}
+        for start,raw in windows(pcm):
+            x = np.frombuffer(raw,dtype="<i2").astype("float32")/32768
+            net.set_tensor(inp["index"],x[None,:])
+            net.invoke()
+            scores = net.get_tensor(out["index"])[0]
+            for name,index in indexes.items():
+                v = float(scores[index])
+                if name not in best or v > best[name][0]:
+                    best[name] = (v,start)
+        return best
+    return rank, sorted({b["name"] for b in birds}-indexes.keys())
+
+
+def write_json(path, value):
+    with path.open("x",encoding="utf-8") as f:
+        json.dump(value,f,indent=2,allow_nan=False)
+
+
+def review(source, directory, year, output, *, theme="field", model=None, approved=None):
+    book = validate(read_csv(source,year,theme))
+    takes,missing = entries(source,directory,year)
+    rows = defaultdict(list)
+    other = defaultdict(list)
+    skipped = []
+    lookup,unsupported = None,[]
+    if approved:
+        approved_book = validate(json.loads(approved.read_text()))
+        require(approved_book["year"]==year and approved_book["birds"]==book["birds"],
+                "Primary examples must belong to this report")
+        filled = {c["bird"] for c in approved_book["clips"] if "source" not in c}
+    else:
+        filled = set()
+    gaps = [b for b in book["birds"] if b["name"] not in filled]
+    if model and gaps:
+        lookup,unsupported = ranker(model,gaps)
+    visited = set()
+    for candidate in sorted(takes,key=lambda r:-r["score"]):
+        name = candidate["bird"]
+        file = candidate["file"]
+        if (name,file) in visited:
+            continue
+        visited.add((name,file))
+        if not lookup and len(rows[name])>=5:
+            continue
+        rate = 48000 if lookup else RATE
+        try:
+            sha,pcm = decode(local(directory,file),rate)
+        except ValueError:
+            skipped.append(candidate["row"])
+            continue
+        duration = len(pcm)/(rate*2)
+        item = dict(candidate,sha256=sha,start=0,end=round(duration,4),reviewed=False,text="")
+        if len(rows[name])<5:
+            rows[name].append(item)
+        if lookup:
+            for proposed,(score,start) in lookup(pcm).items():
+                if proposed==name:
+                    continue
+                best = other[proposed]
+                best.append(dict(item,source=name,bird=proposed,logit=round(score,4),
+                                 start=round(start,4),end=round(min(duration,start+3),4)))
+                best.sort(key=lambda r:-r["logit"])
+                del best[5:]
+    write_json(output,dict(input_sha256=digest(source.read_bytes()),year=year,theme=theme,
+                           missing_files=missing,skipped_rows=skipped,unsupported=unsupported,
+                           primary=[r for name in sorted(rows) for r in rows[name]],
+                           background=[r for name in sorted(other) for r in other[name]]))
+    print(len(rows),"labels with audio.",len(other),"labels ranked for background review.",
+          missing,"missing files.",len(skipped),"undecodable.",len(unsupported),"unsupported labels.")
+    if not lookup and gaps:
+        print("No automated background ranking. Review other takes by ear and disclose that limit.")
+
+
+def write_wav(path,pcm):
+    with path.open("xb") as f, wave.open(f,"wb") as w:
+        w.setparams((1,2,RATE,0,"NONE",""))
+        w.writeframes(pcm)
+
+
+def trimmed(pcm,start,end):
+    number(start,0,30)
+    number(end,start+.25,min(30,len(pcm)/(RATE*2)+.001))
+    samples = array.array("h",pcm[round(start*RATE)*2:round(end*RATE)*2])
+    if os.sys.byteorder!="little":
+        samples.byteswap()
+    peak = max(abs(v) for v in samples)
+    require(peak>0,"Silence in selected cut")
+    level = min(4,24000/peak)
+    for j, v in enumerate(samples):
+        samples[j]=round(v*level*min(1,j/480,(len(samples)-1-j)/480))
+    if os.sys.byteorder!="little":
+        samples.byteswap()
+    return samples.tobytes()
+
+
+def play(pcm):
+    """Feed only the reviewed PCM window to the optional local player."""
+    try:
+        subprocess.run(["ffplay","-nodisp","-autoexit","-loglevel","error","-protocol_whitelist","pipe",
+                        "-f","s16le","-ar",str(RATE),"-ch_layout","mono","-i","pipe:0"],
+                       input=pcm,check=True,timeout=38)
+    except (OSError, subprocess.SubprocessError):
+        print("Playback unavailable. Listen in your own local player before keeping a cut.")
+
+
+def choose(sheet, directory, output, previous=None):
+    require(not output.exists() and not output.is_symlink(),"Choose a new output file")
+    rows = json.loads(sheet.read_text())
+    if previous:
+        kept = json.loads(previous.read_text())
+        require(all(rows[k]==kept[k] for k in ("input_sha256","theme","year")),
+                "Use a sheet from the same input, theme and year")
+        rows["primary"] = kept["primary"]
+        if "sequence" in kept:
+            rows["sequence"] = kept["sequence"]
+    filled = {r["bird"] for r in rows["primary"] if previous and r.get("reviewed") is True}
+    print("Listen before keeping. Exclude speech, playback and identifying sounds.")
+    print("Use a comfortable volume. P plays a leveled cut. Enter skips it.")
+    for category in ("primary","background"):
+        if previous and category=="primary":
+            continue
+        for item in rows[category]:
+            item["reviewed"] = False
+            name = safe(item["bird"])
+            if category=="background" and name in filled:
+                continue
+            sha,pcm = decode(local(directory,item["file"]))
+            require(sha==item["sha256"],"Recording changed since review")
+            title = name if category=="primary" else f"Unconfirmed {name} in {safe(item['source'])}"
+            print(f"\n{title} · {item['file']} · {len(pcm)/(RATE*2):.3f} seconds")
+            start,end = item["start"],item["end"]
+            number(start,0,30)
+            number(end,start+.25,30)
+            while True:
+                action = input(f"{start:g}–{end:g}s  [p]lay  [t]rim  [k]eep  [Enter] skip  > ").strip().lower()
+                if action in ("","s"):
+                    break
+                try:
+                    if action=="t":
+                        a = float(input("Start in seconds > "))
+                        b = float(input("End in seconds > "))
+                        trimmed(pcm,a,b)
+                        start,end = a,b
+                    elif action=="p":
+                        play(trimmed(pcm,start,end))
+                    elif action=="k":
+                        trimmed(pcm,start,end)
+                        text = safe(input("Describe what you hear, without private details > ").strip())
+                        if input("Listened and checked this exact cut? [y/N] ").strip().lower()=="y":
+                            item.update(start=start,end=end,text=text,reviewed=True)
+                            filled.add(name)
+                        break
+                except ValueError:
+                    print("Check cut limits, silence and description. Use at least 0.25 seconds.")
+    for category in ("primary","background"):
+        rows[category] = [r for r in rows[category] if r.get("reviewed") is True]
+    write_json(output,rows)
+    print(len(filled),"labels selected. Recheck the assembled recordings before export.")
+
+
+def arrange(book,folder,seconds,plan,bed):
+    integer(seconds,10,600)
+    require(type(plan) is list and 0<len(plan)<=100,"Choose 1–100 reviewed primary clips")
+    for i in plan:
+        integer(i,0,len(book["clips"])-1)
+        require("source" not in book["clips"][i],"Unconfirmed clip in mix")
+    sounds = []
+    for i in plan:
+        with wave.open(str(folder/book["clips"][i]["audio"])) as f:
+            sounds.append(f.readframes(f.getnframes()))
+    room = seconds*RATE-sum(len(p)//2 for p in sounds)
+    require(room>=RATE, "Choose a longer mix or fewer calls")
+    # The combined gap across the loop boundary equals one internal gap.
+    if bed is None:
+        base = array.array("h",[0])*(seconds*RATE)
+    else:
+        require(bed.is_file() and not bed.is_symlink() and bed.suffix.lower()==".wav","Use a reviewed WAV bed")
+        pcm=convert(bed.read_bytes(),"wav",["-map","0:a:0","-t",str(seconds),"-ac","1","-ar",str(RATE),
+                                             "-f","s16le","pipe:1"])
+        require(len(pcm)==seconds*RATE*2, "The reviewed ambience must cover the whole mix")
+        base=array.array("h",ambience.clean(pcm,dawn=book["theme"]=="dawn"))
+        if os.sys.byteorder!="little":
+            base.byteswap()
+        level = min(1,4600/max(1,max(abs(s) for s in base)))
+        for i,v in enumerate(base):
+            base[i]=round(v*level*min(1,i/4800,(len(base)-1-i)/4800))
+    gap = room/len(sounds)
+    elapsed = 0
+    cues = []
+    for j, (k,raw) in enumerate(zip(plan,sounds)):
+        offset = elapsed+round(gap*(j+.5))
+        segment = array.array("h",raw)
+        if os.sys.byteorder!="little":
+            segment.byteswap()
+        for idx,sample in enumerate(segment):
+            base[offset+idx]+=sample
+        elapsed+=len(segment)
+        clip = book["clips"][k]
+        cues.append(dict(start=offset/RATE,end=(offset+len(segment))/RATE,
+                         **{key:clip[key] for key in ("bird","month","period","text")}))
+    if os.sys.byteorder!="little":
+        base.byteswap()
+    write_wav(folder/"track.wav",base.tobytes())
+    book["mixes"].append(dict(kind=book["theme"],audio="track.wav",seconds=seconds,
+                              cues=cues,features=plan[:5]))
+
+
+def assemble(source,directory,sheet,folder,seconds=None,bed=None):
+    rows = json.loads(sheet.read_text())
+    require(rows["input_sha256"] == digest(source.read_bytes()),"CSV changed since review")
+    book = read_csv(source,rows["year"],rows["theme"])
+    takes,_ = entries(source,directory,rows["year"])
+    by_row = {r["row"]:r for r in takes}
+    folder.mkdir(mode=0o700,parents=True,exist_ok=False)
+    for category in ("primary","background"):
+        for item in rows[category]:
+            if item.get("reviewed") is not True:
+                continue
+            original = by_row[item["row"]]
+            name = original["bird"]
+            require(item["file"]==original["file"] and item.get("source",item["bird"])==name
+                    and ("source" in item)==(category=="background"), "Check source and label")
+            sha,pcm = decode(local(directory,original["file"]))
+            require(sha==item["sha256"],"Recording changed since review")
+            output = f"call-{len(book['clips'])}.wav"
+            write_wav(folder/output,trimmed(pcm,item["start"],item["end"]))
+            row = dict(bird=item["bird"],audio=output,month=original["month"],
+                       period=original["period"],text=safe(item["text"]))
+            if category=="background":
+                row["source"]=name
+            book["clips"].append(row)
+    require(book["clips"],"No reviewed clips. Use draft for a silent edition.")
+    if seconds is not None:
+        plan = rows.get("sequence",[i for i,c in enumerate(book["clips"]) if "source" not in c])
+        arrange(book,folder,seconds,plan,bed)
+    write_json(folder/"book.json",validate(book))
+    print(len(book["clips"]),"reviewed excerpts. Listen to the result before building.")
+
+
+def main():
+    os.umask(0o077)
+    ap=argparse.ArgumentParser(description=__doc__)
+    sub=ap.add_subparsers(dest="command",required=True)
+    select=sub.add_parser("choose",help="Listen, trim and select candidates interactively")
+    select.add_argument("sheet",type=Path)
+    select.add_argument("recordings",type=Path)
+    select.add_argument("output",type=Path)
+    select.add_argument("--previous",type=Path,help="Keep earlier primary choices and review background leads only")
+    for verb in ["review","assemble"]:
+        p=sub.add_parser(verb)
+        p.add_argument("csv",type=Path)
+        p.add_argument("recordings",type=Path)
+        if verb=="review":
+            p.add_argument("year",type=int)
+            p.add_argument("sheet",type=Path)
+            p.add_argument("--theme",choices=THEMES,default="field")
+            p.add_argument("--model",type=Path)
+            p.add_argument("--approved",type=Path)
+        else:
+            p.add_argument("sheet",type=Path)
+            p.add_argument("folder",type=Path)
+            p.add_argument("--seconds",type=int)
+            p.add_argument("--ambience",type=Path)
+    args=ap.parse_args()
+    try:
+        if args.command=="choose":
+            choose(args.sheet,args.recordings,args.output,args.previous)
+        elif args.command=="review":
+            review(args.csv,args.recordings,args.year,args.sheet,theme=args.theme,
+                   model=args.model,approved=args.approved)
+        else:
+            require(args.seconds is not None or args.ambience is None,"Use --seconds with --ambience")
+            assemble(args.csv,args.recordings,args.sheet,args.folder,args.seconds,args.ambience)
+    except (EOFError,KeyboardInterrupt):
+        ap.error("Review interrupted. Use a terminal for choose.")
+    except (ValueError,KeyError,OSError,TypeError,IndexError,csv.Error,wave.Error,OverflowError) as e:
+        ap.error(str(e) if type(e) is ValueError else "Check local files, review sheet and dependencies.")
+
+
+if __name__=="__main__":
+    main()

@@ -1,0 +1,937 @@
+<!doctype html>
+<html lang="en" data-theme="dawn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; media-src 'self'; script-src 'sha256-Xj+k1/0OyY2gW28K+T9Fuc5F2wyxFVcRROvVTJrHlhQ='; style-src 'unsafe-inline'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>The morning chorus · Bird Unwrapped 2026</title>
+<style>
+*{box-sizing:border-box}
+:root{
+ --paper:#fcf8ee;--ink:#17382d;--muted:#4b6053;--shade:#edeede;--soft:#e0e5ce;
+ --accent:#995023;--sun:#e8a129;--line:#c7ceba;--border:#697765;--button:#174637;--label:#fffef3;
+ --overlay:#fffaf0;--focus:#9b3406;--hover:#d3dfc5;--serif:Georgia,'Times New Roman',serif;
+ --mono:'SFMono-Regular',Consolas,'Liberation Mono',monospace;
+ color-scheme:light
+}
+:root[data-theme=night]{
+ --paper:#0c1c28;--ink:#f4f0df;--muted:#b4c8cf;--shade:#142b3b;--soft:#254254;
+ --accent:#a8dbe6;--sun:#f4cb7b;--line:#385465;--border:#83a5b3;--button:#f5d28e;--label:#112532;
+ --overlay:#173143;--focus:#ffce67;--hover:#345462;color-scheme:dark
+}
+body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;overflow-wrap:anywhere}
+:where(button,a,input,select,summary){touch-action:manipulation}
+button,a,select,summary,input[type=range],input[type=checkbox]{cursor:pointer}
+button,input,select{font:inherit;color:inherit;min-width:0}
+button{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;min-height:44px;min-width:44px;padding:.55rem .85rem;font-size:.91rem;font-weight:620;line-height:1.35;border:none;border-radius:99px;background:var(--soft);text-align:center}
+button:hover,.outline:hover{background:var(--hover)}
+button svg{width:1.18rem;height:1.18rem;flex:none}
+a{color:inherit;text-underline-offset:.22em}
+a:hover{color:var(--accent)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:4px}
+:where(a,button,summary,input,select,[tabindex]){scroll-margin-block:1rem 10rem}
+[hidden]{display:none!important}
+img{display:block;max-width:100%}
+.wrap{width:min(91%,74rem);margin-inline:auto}
+.sr,.skip:not(:focus){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip:focus{padding:1rem;background:var(--paper);position:absolute;top:.5rem;left:1rem;z-index:3}
+h1,h2,h3,p,figure,ol{margin:0}
+h1,h2,h3{font:400 3.1rem/1.09 var(--serif);letter-spacing:-.042em;text-wrap:balance}
+h1{font-size:clamp(4.2rem,6.65vw,6.2rem);line-height:.97;margin-block:1.2rem 1.3rem;letter-spacing:-.059em}
+h1 em{font-weight:400;color:var(--accent)}
+h2{font-size:clamp(2.5rem,4.1vw,3.65rem);margin:.55rem 0 1rem}
+h3{font-size:clamp(1.65rem,2.6vw,2.15rem);margin-bottom:.7rem}
+p{color:var(--muted);line-height:1.6;max-width:65ch}
+small,.eyebrow,.times,.badge,.number{font:600 .75rem/1.5 var(--mono);letter-spacing:.115em;text-transform:uppercase;color:var(--accent)}
+.mast,nav,.brand,.eyebrow,.transport,.actions,.times,.meta,.heading,.dialogHead,.dialogActions,figcaption,.listRow,.searchMeta,footer{display:flex;align-items:center;gap:1rem}
+.mast,figcaption,.times,.meta,.heading,.dialogHead,.dialogActions,footer{justify-content:space-between;flex-wrap:wrap}
+.mast{border-bottom:1px solid var(--line);min-height:5.4rem;padding-block:.85rem}
+.mast a{text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
+.brand{font:600 1.42rem var(--serif);letter-spacing:-.05em;gap:.6rem;flex-wrap:wrap}
+.brand span{font:500 .82rem var(--mono);letter-spacing:.03em;padding:.3rem .6rem;border:1px solid var(--line);border-radius:3rem}
+nav{font-weight:550;font-size:.93rem;gap:clamp(1.25rem,3vw,2.6rem);flex-wrap:wrap}
+nav a:hover{text-decoration:underline}
+.hero{display:grid;grid-template-columns: .96fr 1.04fr;align-items:center;gap:clamp(1.5rem,5vw,5.5rem);padding:clamp(2rem,4vw,4rem) 0 1.8rem}
+.hero>*{min-width:0}
+.eyebrow{gap:.8rem;letter-spacing:.15em}
+#emblem{display:flex}
+#emblem svg{height:1.75rem;width:2.5rem}
+#story{font-size:clamp(1.04rem,1.45vw,1.2rem);max-width:43ch;line-height:1.55}
+.switches{display:flex;gap:.25rem;width:fit-content;max-width:100%;flex-wrap:wrap;padding:4px;border-radius:1.6rem;background:var(--shade);border:1px solid var(--line);margin:1.65rem 0 1.3rem}
+.switches button{background:none;color:var(--muted);padding:.55rem 1.05rem;min-height:40px;font-size:.9rem}
+.switches button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.switches button:hover{text-decoration:underline;text-underline-offset:.2em}
+.transport{gap:1.45rem}
+.round,.primary{background:var(--button);color:var(--label)}
+.round{width:3rem;height:3rem;padding:0;flex:none}
+.round:hover,.primary:hover{background:var(--ink);color:var(--paper)}
+#start{width:4.6rem;height:4.6rem}
+#start svg{width:1.9rem;height:1.9rem}
+.timeline{flex:1;min-width:0}
+.wave{position:relative;height:3.35rem;display:flex;align-items:center}
+.wave svg{height:100%;width:100%;overflow:visible}
+.wave input{position:absolute;inset:0;appearance:none;background:transparent;color:var(--accent);margin:0;width:100%;height:100%;padding:0;border:0}
+.wave input::-webkit-slider-thumb{appearance:none;background:var(--accent);width:.27rem;border-radius:4px;height:3.35rem}
+.wave input::-moz-range-thumb{background:var(--accent);border:none;width:.27rem;border-radius:4px;height:3.35rem}
+.times{color:var(--muted);font-size:.79rem;letter-spacing:.025em;margin-top:.3rem}
+.actions{gap:.4rem;margin-top:.85rem;flex-wrap:wrap}
+.actions button{background:none;padding:.5rem .65rem}
+.actions button:hover{background:var(--soft)}
+.actions #loop[aria-pressed=true]{color:var(--accent);background:var(--shade)}
+.actions #guideOpen{margin-left:auto;border-radius:0;padding-inline:.1rem;text-decoration:underline;text-underline-offset:.2em}
+.portrait{border-radius:1.3rem;background:var(--shade)}
+.heroPhoto{aspect-ratio:1.34;position:relative}
+#portraitImg,#placeholder{width:100%;height:100%;border-radius:1.3rem 1.3rem 0 0;object-fit:cover;position:absolute;inset:0}
+#placeholder{display:grid;place-items:center;font:italic 5rem var(--serif);background:var(--soft)}
+.photoTool{position:absolute;right:1rem;bottom:1rem;background:var(--paper);color:var(--ink);width:44px;padding:.4rem;box-shadow:0 2px 6px #1113}
+.photoTool:focus-visible,.tile:focus-visible{box-shadow:0 0 0 6px var(--paper)}
+figcaption{padding:1.1rem 1.45rem 1.35rem;gap:.6rem}
+figcaption h2{font-size:clamp(1.45rem,2.15vw,2rem);margin:.28rem 0;letter-spacing:-.03em}
+figcaption i,.side span{font-size:.9rem;color:var(--muted)}
+.side{display:grid;justify-items:end;gap:.4rem}
+.side button,.outline,.dialogActions button,.close{background:transparent;border:1px solid var(--border)}
+.meta{border-top:1px solid var(--line);gap:.4rem;padding:1rem 0 1.55rem;font-size:.88rem;color:var(--muted)}
+.meta label{cursor:pointer;display:flex;align-items:center;gap:.5rem;min-height:36px}
+input[type=checkbox]{accent-color:var(--button);width:1.1rem;height:1.1rem;margin:0}
+#error:not(:empty){padding:.5rem 0 1.5rem;font-weight:600}
+.block,.tint{padding-block:clamp(3rem,6vw,5.25rem)}
+.tint{background:var(--shade)}
+.heading{margin-bottom:1.35rem}
+.heading h2{margin-bottom:0}
+#featured{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1.1rem}
+.pick{border-top:1px solid var(--border);padding-top:1.25rem}
+.pick img{width:100%;aspect-ratio:1.45;object-fit:cover;border-radius:.8rem;margin-bottom:.9rem}
+.pick h3{font-size:1.44rem;letter-spacing:-.03em;margin:.55rem 0 .25rem}
+.pick p,.rowSub,.hint{font-size:.88rem;color:var(--muted)}
+.pick button,.listRow button,.birdHead button,.lead button{margin:.8rem 0;background:var(--paper);border:1px solid var(--border)}
+.pick button:hover,.listRow button:hover,.birdHead button:hover,.lead button:hover{background:var(--hover)}
+.pick details{margin:0;font-size:.86rem}
+.pick summary{padding:.45rem 0}
+#totals{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin:2rem 0 3.5rem}
+.stat{border-top:1px solid var(--line);display:grid;padding-top:1rem}
+.stat strong{font:400 clamp(2.65rem,5vw,4.6rem)/1.1 var(--serif);letter-spacing:-.045em}
+.stat span{color:var(--muted);margin:.38rem 0}
+.columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(1.6rem,5.5vw,6rem);margin:1rem 0}
+ol{padding:0;list-style:none;margin-top:1rem}
+.listRow{padding:.4rem 0;border-top:1px solid var(--line);flex-wrap:wrap;gap:.7rem}
+.listRow>div{flex:1 0 7rem}
+.listRow .number{font-size:.9rem}
+.listRow button,.birdHead button{margin:.35rem 0}
+.listRow strong,.rowSub{display:block}
+#graphMode{margin:.9rem 0 1.2rem;background:var(--shade)}
+#bars{display:grid;grid-template-columns:1fr 1fr;column-gap:1.5rem}
+#bars.period{grid-template-columns:1fr}
+.bar{display:grid;gap:.55rem;grid-template-columns:2.2rem 1fr 4rem;align-items:center;font:500 .88rem var(--mono);min-height:2.35rem}
+.period .bar{grid-template-columns:6.25rem 1fr 4rem;min-height:3.2rem}
+.bar span:last-child{text-align:right}
+.track{height:.55rem;border-radius:2px;background:var(--soft)}
+.fill{display:block;height:100%;background:var(--accent);border-radius:2px}
+#graphText{margin-top:1rem}
+details{margin-top:.85rem}
+summary{padding:.75rem 0;min-height:44px;color:var(--muted);font-weight:570}
+summary:hover{text-decoration:underline}
+details p{margin-bottom:.85rem}
+.notes{margin:3rem 0 0}
+.lead{margin-top:1rem;padding:1.1rem;border-radius:1rem;background:var(--shade)}
+.lead strong{display:block;font-size:1.13rem}
+.lead button{margin:.6rem 0}
+.lead p{font-size:.94rem}
+.filters{display:grid;grid-template-columns:1.8fr 1fr 1fr;gap:1.2rem;margin:1.85rem 0 0}
+.filters label,.heading label{font-size:.9rem;font-weight:600}
+input[type=search],select{width:100%;display:block;padding:.7rem .85rem;background:var(--paper);color:var(--ink);border:1px solid var(--border);border-radius:.65rem;font-size:1rem;margin-top:.42rem;font-weight:400;min-height:48px}
+input::placeholder{color:var(--muted);opacity:1}
+.searchMeta{margin:.65rem 0}
+#clear{background:transparent;text-decoration:underline;text-underline-offset:3px}
+#results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 2.8rem}
+.birdRow{padding:.8rem .1rem;border-top:1px solid var(--line);min-width:0}
+.birdHead{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+.birdHead>div{flex:1 0 9rem;max-width:100%}
+.birdHead i{display:block;font-size:.92rem;color:var(--muted)}
+.birdRow details{margin:0;font-size:.93rem}
+.birdRow summary{font-weight:450;padding:.5rem 0}
+.take{display:flex;align-items:center;gap:.85rem;border-top:1px solid var(--line);padding:.7rem 0;flex-wrap:wrap}
+.take div{flex:1 0 10rem;max-width:100%}
+.take strong{font-size:.9rem}
+.take p{margin:.25rem 0;line-height:1.55}
+.take button{order:1;max-width:100%;background:var(--paper);border:1px solid var(--border)}
+#more{display:flex;margin:1.8rem auto 0;padding-inline:1.4rem}
+#photoCount{margin:1.25rem 0}
+#tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.7rem 1.1rem}
+.tile{display:block;background:none;text-align:left;padding:0;border-radius:.8rem;align-self:start;font-size:1rem;min-width:0}
+.tile:hover{background:none;text-decoration:underline;text-underline-offset:.25em}
+.tile img{width:100%;border-radius:.8rem;aspect-ratio:1.4;object-fit:cover;margin-bottom:.75rem}
+.tile i{font-weight:400;display:block;color:var(--muted);font-size:.9rem;margin-top:.2rem}
+footer{border-top:1px solid var(--line);padding-block:2rem 5rem;font-size:.9rem}
+footer span{display:block}
+dialog{width:min(94%,48rem);border:none;padding:0 1.35rem 1.35rem;border-radius:1.25rem;color:var(--ink);background:var(--overlay);max-height:88dvh;overscroll-behavior:contain}
+dialog::backdrop{background:#061314d9}
+.dialogHead{position:sticky;top:0;background:var(--overlay);padding-block:1.1rem;z-index:1}
+.dialogHead h2{font-size:1.8rem;margin:0;flex:1}
+.large{max-height:53dvh;object-fit:contain;margin:auto;border-radius:.45rem}
+.credit{line-height:1.8;margin:.95rem 0;color:var(--muted)}
+.credit a{display:inline-block;min-height:28px}
+#guideRows button{display:flex;border-radius:0;background:transparent;text-align:left;align-items:flex-start;justify-content:flex-start;width:100%;border-top:1px solid var(--line);gap:1rem;padding:1rem .55rem;scroll-margin-top:7rem}
+#guideRows button:hover,#guideRows button[aria-current=true]{background:var(--soft)}
+#guideRows i{display:block;font-style:normal;font-weight:normal;color:var(--muted);margin-top:.25rem}
+#guideNote{margin-bottom:1rem}
+#dock{position:fixed;bottom:0;inset-inline:0;padding:.85rem 0 max(env(safe-area-inset-bottom),.85rem);background:var(--paper);border-top:1px solid var(--border);box-shadow:0 -10px 35px #0002;z-index:2;max-height:44dvh;overflow:auto}
+#dock .wrap{display:flex;align-items:center;gap:1rem}
+.clipInfo{flex:1}
+.clipInfo>*{display:block}
+#clipMeta,#clipTime{color:var(--muted);font-size:.85rem}
+#clipSeek{accent-color:var(--button);width:min(30%,22rem);min-height:44px}
+body:has(#dock:not([hidden])){padding-bottom:12rem}
+@media(min-width:1400px){.hero{padding:3.6rem 0 2.5rem}}
+@media(max-width:1000px){
+ .hero{gap:2rem;grid-template-columns:1fr 1fr}
+ h1{font-size:clamp(3.55rem,6.7vw,4.25rem)}
+ .actions{gap:.18rem}
+ .actions button{padding:.45rem}
+ .side{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;width:100%;gap:.4rem}
+ #featured{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #bars{grid-template-columns:1fr}
+ .bar{min-height:1.8rem}
+ #results{gap:0 1.7rem}
+}
+@media(max-width:800px){
+ .wrap{width:min(90%,39rem)}
+ .mast{gap:.3rem}
+ nav{gap:1.5rem;justify-content:space-between;width:100%}
+ .hero,.columns,.filters,#results{grid-template-columns:1fr}
+ .hero{padding:1.8rem 0 1.2rem;gap:1.55rem}
+ .heroPhoto{aspect-ratio:1.7}
+ h1{font-size:clamp(3.55rem,12vw,5rem);margin:.75rem 0 1rem}
+ .portrait h2{font-size:1.75rem}
+ .switches{margin:1.15rem 0 .8rem}
+ .actions{margin-top:.5rem;gap:.45rem}
+ #start{width:4rem;height:4rem}
+ .meta{padding:.9rem 0 1.1rem}
+ .columns{gap:2rem}
+ #totals{margin-bottom:2.25rem}
+ #featured,#tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #dock .wrap{display:grid;grid-template-columns:auto 1fr auto;gap:.3rem .7rem}
+ #clipSeek{grid-column:1/3;width:100%}
+ #stop{grid-row:1;grid-column:3}
+ :where(a,button,summary,input,select,[tabindex]){scroll-margin-bottom:45dvh}
+ .filters{gap:.85rem}
+ .bar{min-height:2rem}
+}
+@media(max-width:480px){
+ nav{gap:.8rem;font-size:.89rem}
+ .mast{padding:.7rem 0 .35rem}
+ .brand{font-size:1.32rem}
+ .heroPhoto{aspect-ratio:1.42}
+ .transport{gap:1rem}
+ .actions{gap:0}
+ .actions button{font-size:.86rem}
+ .switches button{padding-inline:.8rem}
+ .switches{border-radius:1.65rem}
+ figcaption{padding:1rem}
+ .meta{font-size:.85rem}
+ #totals{gap:.6rem}
+ .stat strong{font-size:clamp(1.6rem,7.4vw,2.3rem)}
+ .stat span{font-size:.86rem}
+ #featured{grid-template-columns:1fr}
+ .pick{display:grid;grid-template-columns:5.5rem 1fr;gap:0 1rem;padding-top:1rem}
+ .pick img{aspect-ratio:1;margin:0;grid-row:1/4}
+ .pick .info{grid-column:2}
+ .pick details{grid-column:1/-1}
+ .pick h3{margin-top:.25rem}
+ .pick button{margin-bottom:.1rem}
+ .pick:not(:has(img)){display:block}
+ #tiles{gap:1.3rem .85rem}
+ .tile{font-size:.96rem}
+ .dialogActions,.dialogHead{gap:.5rem}
+ .dialogActions button{font-size:.86rem;padding:.5rem .65rem}
+ .dialogHead h2{font-size:1.4rem}
+}
+@media(max-width:365px){
+ .actions #guideOpen{margin-left:0}
+ .switches button{padding-inline:.54rem;font-size:.84rem}
+ .brand span{font-size:.75rem}
+ .actions button{padding-inline:.3rem}
+ #totals{grid-template-columns:1fr}
+ .stat{grid-template-columns:auto 1fr;align-items:center;gap:1rem}
+ #tiles{grid-template-columns:1fr}
+}
+
+#dock .clipInfo{min-width:0}
+#dock .wrap{max-width:100%}
+#clipTime{white-space:nowrap}
+#clipSeek{margin-inline:0}
+#guideRows button{scroll-margin-top:8rem}
+:root:has(dialog[open]){overflow:hidden}
+select{max-width:100%}
+@media(max-width:480px){
+ .pick{grid-template-columns:min(5.5rem,26%) minmax(0,1fr);gap:0 min(1rem,5%)}
+ .pick .info{min-width:0}
+ .heading label{width:100%}
+ #featured,.filters,.columns,.hero,#results{grid-template-columns:minmax(0,1fr)}
+ #dock .wrap{grid-template-columns:auto minmax(0,1fr) auto}
+ .bar,.period .bar{grid-template-columns: max-content minmax(0,1fr) max-content}
+ .bar span:first-child{max-width:40vw}
+ dialog{padding-inline:4vw}
+}
+@media(max-width:365px){
+ #dock .wrap{display:flex;gap:.4rem;flex-wrap:wrap}
+ #dock .clipInfo{flex:1 0 45%;order:-1}
+ #dock #stop{order:-1}
+ #dock #clipSeek{width:55%;flex:1}
+ #dock #clipTime{display:none}
+ .pick{display:block}
+ .pick img{aspect-ratio:1.6}
+ .dialogHead{position:static}
+}
+@media(max-height:520px){
+ .dialogHead{position:static}
+ #dock .wrap{display:flex;gap:.5rem}
+ #clipSeek{width:25%}
+ #clipTime,#clipMeta{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important}
+}
+
+@media(max-width:480px){
+ dialog{width:96%;max-width:96%;padding-inline:4vw}
+ .dialogHead h2{flex:1 0 min(100%,10rem)}
+ .dialogHead{position:static}
+ .dialogActions{justify-content:center}
+ #guideRows button{flex-wrap:wrap;gap:.5rem;scroll-margin-top:1rem}
+ .brand,.heading label,.filters label,.actions,.timeline,.times,.listRow>div{min-width:0}
+ .heading button,.lead button,.listRow button,.birdHead button{max-width:100%}
+}
+@media(max-width:365px){
+ .mast{row-gap:0}
+ .dialogHead h2{flex-basis:100%}
+ .dialogHead .close{order:-1;margin-left:auto}
+}
+#loop[aria-pressed=false]{color:var(--muted)}
+#gallery .tile:focus-visible{outline-offset:5px}
+#loop:focus-visible,#guideOpen:focus-visible,.actions button:focus-visible{outline-offset:1px}
+#sample{font-size:.87rem}
+#sample svg{width:1rem}
+#dock strong{font-weight:630}
+#dock .wrap{row-gap:.25rem}
+#dock .clipInfo span{line-height:1.35}
+button[disabled]{cursor:default;opacity:.8}
+.playing-text{font-size:.87rem;color:var(--muted);margin-top:.6rem}
+.note{font-family:var(--serif);font-size:1.2rem;letter-spacing:-.02em;line-height:1.22;margin:.5rem 0}
+#photoName{overflow-wrap:normal}
+#portrait h2{overflow-wrap:anywhere}
+@media(max-width:480px){
+ #photoName{overflow-wrap:anywhere}
+ #guideRows i{overflow-wrap:anywhere}
+}
+
+@media(forced-colors:active){
+ :root,:root[data-theme=night]{--ink:CanvasText;--paper:Canvas;--muted:CanvasText;--shade:Canvas;--soft:ButtonFace;--accent:CanvasText;--label:ButtonText;--button:ButtonFace;--hover:ButtonFace;--overlay:Canvas;--border:ButtonText;--focus:Highlight;--line:CanvasText}
+ .switches button[aria-pressed=true]{background:ButtonFace;color:ButtonText;text-decoration:underline double;text-underline-offset:.19em}
+ .fill{background:Highlight;forced-color-adjust:none}
+ button,.track,.fill,.switches{border:1px solid ButtonText}
+ button[aria-pressed=true],#guideRows button[aria-current=true]{outline:2px solid Highlight}
+ .wave input{appearance:auto}
+ .wave svg{display:none}
+}
+
+</style>
+</head>
+<body>
+<a class="skip" href="#listen">Skip to recording</a>
+<header class="mast wrap">
+<a href="#listen" class="brand"><svg aria-hidden="true" width="46" height="40" viewBox="0 0 46 40"><path fill="currentColor" d="M2 30c11-2 9-15 24-16 1-7 12-9 14-1l6 2-6 2c-4 15-21 19-30 15l-8 3 4-4z"/><circle cx="34" cy="13" r="1.6" fill="var(--paper)"/><path d="M9 27q13-1 19-9M15 27q8 0 11-3" fill="none" stroke="var(--paper)" stroke-width="1.7" stroke-linecap="round"/><circle cx="14" cy="9" r="6" fill="var(--sun)"/></svg>Bird Unwrapped <span>2026</span></a>
+<nav aria-label="Sections"><a href="#listen">Listen</a><a href="#year">The year</a><a href="#birds">Birds</a><a href="#gallery">Portraits</a></nav>
+</header>
+<main>
+<section id="listen" class="wrap" aria-labelledby="title">
+<div class="hero">
+<div class="intro">
+<div class="eyebrow"><span id="emblem" aria-hidden="true"></span><span id="mode">Field recordings</span></div>
+<h1 id="title">The morning chorus</h1>
+<p id="story"></p>
+<div id="player" hidden>
+<div class="switches" role="group" aria-label="Choose a mix" id="editions"></div>
+<div class="transport">
+<button type="button" id="start" class="round primary" aria-label="Play mix"></button>
+<div class="timeline">
+<div class="wave"><svg id="wave" viewBox="0 0 640 80" preserveAspectRatio="none" aria-hidden="true"></svg>
+<input id="seek" type="range" min="0" max="300" step="0.1" value="0" aria-label="Seek through mix"></div>
+<div class="times"><span id="clock">0:00</span><span id="duration"></span></div>
+</div>
+</div>
+<div class="actions">
+<button id="back" aria-label="Previous call"></button>
+<button id="next" aria-label="Next call"></button>
+<button id="loop" aria-pressed="true"></button>
+<button id="guideOpen" aria-haspopup="dialog"></button>
+</div>
+<audio id="mix" preload="metadata" loop></audio>
+</div>
+</div>
+<figure class="portrait" id="portrait">
+<div class="heroPhoto"><img id="portraitImg" alt="" hidden><div id="placeholder" hidden></div>
+<button id="zoom" class="photoTool" aria-label="Open portrait and credit"></button></div>
+<figcaption>
+<div><small id="state"></small><h2 id="caller"></h2><i id="sci"></i></div>
+<div class="side"><span id="date"></span><button id="sample"></button></div>
+</figcaption></figure>
+</div>
+<div id="a11y" class="meta"><span id="scene"></span><label><input id="say" type="checkbox"> Announce bird changes</label></div>
+<div id="changes" class="sr" role="status" aria-atomic="true"></div>
+<p id="error" role="alert"></p>
+</section>
+<section id="picks" class="tint" hidden>
+<div class="wrap"><div class="heading"><div><small>Close listening</small><h2 id="pickTitle">Calls to keep</h2></div>
+<button class="outline" id="playAll">Play all</button></div><div id="featured"></div></div>
+</section>
+<section class="wrap block" id="year">
+<small>Year in sound · 2026</small>
+<h2 id="yearTitle">The year in numbers</h2>
+<div id="totals"></div>
+<div class="columns">
+<div><h3>Most often heard</h3><p id="rankNote"></p><ol id="leaders"></ol></div>
+<div id="graph"><h3>Listening patterns</h3><div id="graphMode" class="switches" role="group" aria-label="Choose a chart"><button aria-pressed="true">Month</button><button aria-pressed="false">Time of day</button></div>
+<div id="bars"></div>
+<p id="graphText" role="status"></p></div></div>
+<details><summary>How to read these numbers</summary><p id="method"></p><p>BirdNET suggests a bird from the sound. Several birds may share a recording. A high score can still be wrong. A blank month may mean the recorder was offline. The charts describe the available records, not a full census.</p></details>
+<div class="columns notes">
+<div id="scarce"><h3>Fewest days on record</h3><p>Labels with at least one score of 90% or higher, ordered by days detected. A short stay here says little about global rarity.</p><ol></ol></div>
+<div id="leads"><h3>In the background</h3><p>These possible calls were heard in recordings filed under other birds. They add no detections to the totals.</p><div id="leadList"></div></div>
+</div>
+</section>
+<section id="birds" class="tint"><div class="wrap">
+<small>The field index</small><h2>Find a bird</h2><p id="coverage"></p>
+<div class="filters">
+<label>Search<input type="search" id="query" placeholder="Common or scientific name"></label>
+<label>Show<select id="filter"><option value="all">All birds</option><option value="direct">Reviewed clips</option><option value="lead">Unconfirmed</option><option value="none">No clip</option><option value="scarce">One day only</option><option value="seasonal">Seasonal flags</option></select></label>
+<label>Order by<select id="order"><option value="count">Most records</option><option value="alpha">Name</option><option value="rare">Fewest days</option><option value="score">Highest score</option></select></label>
+</div>
+<div class="heading searchMeta"><p id="found" role="status"></p><button id="clear">Reset</button></div>
+<p id="flagHelp" hidden>These model flags indicate a low seasonal range score on multiple dates. They need independent review.</p>
+<div id="results"></div>
+<button class="outline" id="more">Show more birds</button>
+</div></section>
+<section class="wrap block" id="gallery">
+<div class="heading"><div><small>Reference photographs</small><h2>Field portraits</h2></div><label>Find a portrait<input type="search" id="imageQuery" placeholder="Bird name"></label></div>
+<p>Open a portrait for the full photograph, credit and recording. These reference images show the species and were taken separately.</p>
+<p id="photoCount" role="status"></p><div id="tiles"></div>
+</section>
+</main>
+<footer class="wrap"><a href="#listen">Back to the top ↑</a><p>Bird Unwrapped · 2026 <span>Recording times are grouped to protect the site. Bird IDs are estimates.</span></p></footer>
+<dialog id="lightbox" aria-labelledby="photoName"><div class="dialogHead"><h2 id="photoName"></h2><button class="close" autofocus>Close</button></div>
+<img class="large" alt="" id="full"><div class="credit" id="credit"></div>
+<div class="dialogActions"><button id="prevPhoto">← Previous</button><button id="playPhoto"></button><button id="nextPhoto">Next →</button></div></dialog>
+<dialog id="guide" aria-labelledby="guideTitle"><div class="dialogHead"><h2 id="guideTitle">Listening guide</h2><button class="close" autofocus>Close</button></div>
+<p id="guideNote"></p><div id="guideRows"></div></dialog>
+<div id="dock" hidden><div class="wrap">
+<button id="toggle" class="round"></button><div class="clipInfo"><strong id="clipName"></strong><span id="clipMeta"></span></div>
+<input aria-label="Seek through excerpt" id="clipSeek" type="range" min="0" max="1000" value="0"><span id="clipTime"></span><button id="stop" aria-label="Close excerpt player"></button>
+</div></div>
+<audio id="clip" preload="none"></audio>
+<noscript>This local listening guide needs JavaScript to play recordings and filter birds.</noscript>
+<script id="book" type="application/json">{"year":2026,"theme":"dawn","unit":"detections","days":16,"months":[0,0,0,0,0,8,9,1,0,1,0,0],"periods":[12,7,0,0],"birds":[{"name":"American Goldfinch","sci":"Spinus tristis","count":4,"days":4,"score":88},{"name":"Barn Swallow","sci":"Hirundo rustica","count":8,"days":8,"score":98},{"name":"Song Sparrow","sci":"Melospiza melodia","count":7,"days":7,"score":88}],"photos":[{"bird":"American Goldfinch","id":714725247,"credit":"no rights reserved","license":"cc0","image":"media/7a9ef07a57a99eae3ced5a6023c706e19b41f1cb3bfb485ed67dea6e6f457524.jpg"},{"bird":"Barn Swallow","id":114330326,"credit":"no rights reserved","license":"cc0","image":"media/5e911f7e6e7c11304735ed870ac31133098c97e5fdf514e2e0a0721e5d2dda3d.jpg"},{"bird":"Song Sparrow","id":480991086,"credit":"no rights reserved","license":"cc0","image":"media/e9a382bada8c5cb501c0d01717c26ab5baa55703d26a0df6a2072983fc5ecc6e.jpg"}],"clips":[{"bird":"Song Sparrow","month":7,"period":0,"text":"5.8 seconds. 3 distinct bursts of sound, high (mostly 3125\u20133252 Hz), loudest near the end.","audio":"media/5f11f3ce8fb79a8a3868890230f36f5a72e073a932f9e2e6d8fab7f6778b921a.mp3","note":"A trill that gathers speed"},{"bird":"Barn Swallow","month":6,"period":0,"text":"4.6 seconds. 7 distinct bursts of sound, wide-ranging (mostly 2488\u20134250 Hz), loudest near the end.","audio":"media/af461e44e31508edc2708abd1258652293c635c09b80b3ea0b1d18a3ca6558ff.mp3","note":"Chatter in short runs"},{"bird":"American Goldfinch","month":7,"period":1,"text":"5.1 seconds. 5 distinct bursts of sound, wide-ranging (mostly 3300\u20135268 Hz), loudest near the end.","audio":"media/7bc2a04e19a8e4ec63d316052bf5832b7789c26304c44ed761a3c59d6ea91371.mp3","note":"A ripple of high notes"}],"mixes":[{"kind":"dawn","audio":"media/a596ae58ba588a932675f529bf5ec308e51cccd4e23814f529fcdda9cb4618a3.mp3","seconds":21,"cues":[{"start":0.916,"end":6.724,"bird":"Song Sparrow","month":7,"period":0,"text":"5.8 seconds. 3 distinct bursts of sound, high (mostly 3125\u20133252 Hz), loudest near the end."},{"start":8.556,"end":13.14,"bird":"Barn Swallow","month":6,"period":0,"text":"4.6 seconds. 7 distinct bursts of sound, wide-ranging (mostly 2488\u20134250 Hz), loudest near the end."},{"start":14.972,"end":20.084,"bird":"American Goldfinch","month":7,"period":1,"text":"5.1 seconds. 5 distinct bursts of sound, wide-ranging (mostly 3300\u20135268 Hz), loudest near the end."}],"features":[0,1,2],"wave":[2,2,2,2,2,2,5,4,4,7,6,8,4,9,8,9,8,8,10,10,6,5,3,9,3,9,5,23,22,26,29,17,17,17,18,18,17,29,32,24,10,2,2,2,2,2,2,2,2,2,2,2,21,20,23,20,19,24,16,11,12,12,13,13,20,19,23,16,22,16,32,35,31,30,28,26,25,19,20,25,6,2,2,2,2,2,2,2,2,2,2,17,15,15,17,24,24,18,23,37,29,16,21,20,27,28,34,26,26,28,16,28,25,16,27,17,16,17,29,23,6,17,4,2,2,2,2,2]}],"description":"Upper Midwest \u00b7 Three voices in a sample of 19 detections. Listen for a quickening trill, a burst of chatter and a ripple of high notes. Scores refer to the featured clips."}</script>
+<script>
+"use strict";
+const by = id => document.getElementById(id), book = JSON.parse(by("book").textContent);
+const {birds, clips, mixes, photos} = book;
+const sorted = [...birds].sort((a,b)=> b.count-a.count || a.name.localeCompare(b.name));
+const bird = new Map(birds.map(b=>[b.name,b])), image = new Map(photos.map(p=>[p.bird,p]));
+const first = new Map(), takes = new Map(), direct = new Set(), leads = [];
+clips.forEach((c,i)=>{
+    if (!first.has(c.bird)) first.set(c.bird,i);
+    if (!takes.has(c.bird)) takes.set(c.bird,[]);
+    takes.get(c.bird).push(i);
+    if (c.source) leads.push(i);
+    else direct.add(c.bird);
+});
+const sum = xs => xs.reduce((a,b)=>a+b,0), total = sum(birds.map(b=>b.count));
+const fmt = n=>n.toLocaleString("en-US"), month = n=>new Date(2000,n-1,1).toLocaleString("en-US",{month:"long"});
+const period = ["Before 6 am","Morning","Afternoon","Evening"];
+const when = c=>month(c.month)+" · "+period[c.period];
+const timing = n => Math.floor(n/60)+":"+String(Math.floor(n%60)).padStart(2,"0");
+const plural = (n,unit)=>fmt(n)+" "+unit+(n===1?"":"s");
+const set = (id,s)=>by(id).textContent=s;
+function el(root,tag,text="",className=""){
+    const element=document.createElement(tag);
+    if (className) element.className=className;
+    if (text) element.textContent=text;
+    root.append(element);
+    return element;
+}
+function button(root,text,action,cls=""){
+    const b=el(root,"button",text,cls);
+    b.type="button";
+    b.onclick=action;
+    return b;
+}
+const shapes={
+    play:'<path fill="currentColor" stroke="none" d="M6 3l15 9-15 9z"/>',
+    pause:'<path fill="currentColor" stroke="none" d="M5 4h5v16H5zM14 4h5v16h-5z"/>',
+    back:'<path d="M5 5v14M19 5 8 12l11 7z"/>',
+    next:'<path d="M19 5v14M5 5l11 7-11 7z"/>',
+    stop:'<path d="m6 6 12 12M6 18 18 6"/>',
+    list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.2M3 12h.2M3 18h.2"/>',
+    loop:'<path d="m16 2 4 4-4 4M20 6H7a4 4 0 0 0-4 4v2M8 22l-4-4 4-4M4 18h13a4 4 0 0 0 4-4v-2"/>',
+    zoom:'<path d="M3 9V3h6M21 9V3h-6M3 15v6h6M21 15v6h-6"/>',
+    night:'<path d="M15 2a9 9 0 1 0 7 13A10 10 0 0 1 15 2Z"/><path d="M20 2v5m-2.5-2.5h5"/>',
+    dawn:'<path d="M2 17h20M5 21h14M6 17a6 6 0 0 1 12 0M12 4v3M4 8l2 2M20 8l-2 2"/>',
+    field:'<path d="M2 12h2m3-6v12m5-15v18m5-15v12m3-6h2"/>'
+};
+function icon(node,key,label="",name=""){
+    node.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+shapes[key]+'</svg>';
+    if (label) node.append(document.createTextNode(label));
+    if (name) node.setAttribute("aria-label",name);
+}
+const mix=by("mix"), clip=by("clip"), seek=by("seek");
+const dialog=by("lightbox"), guide=by("guide");
+let current=-1, currentMix=0, queue=null, origin=null, lastCue="", heroBird="", mixStarted=false, showingClip=null;
+const controls = new Set();
+function describe(root,c){
+    const d=el(root,"details");
+    el(d,"summary","Sound description");
+    el(d,"p",c.text);
+}
+function sampleButton(node,index){
+    if (index===undefined) {
+        controls.delete(node);
+        delete node.dataset.index;
+        node.onclick=null;
+        node.removeAttribute("aria-label");
+        node.textContent="No local clip";
+        node.disabled=true;
+        return;
+    }
+    node.disabled=false;
+    node.dataset.index=index;
+    node.onclick=()=>playClip(index,node);
+    controls.add(node);
+    updateButton(node);
+}
+function listen(root,name){
+    const i=first.get(name);
+    if(i===undefined) return el(root,"span","No local clip","hint");
+    const b=el(root,"button");
+    sampleButton(b,i);
+    return b;
+}
+function updateButton(node){
+    const i=Number(node.dataset.index), c=clips[i], active=current===i && !clip.paused;
+    const label=(active?"Pause":"Play")+(c.source?" · Unconfirmed":node.id==="sample"?" sample":"");
+    const group=takes.get(c.bird), take=group.length>1?" · Take "+(group.indexOf(i)+1):"";
+    icon(node,active?"pause":"play",label,label+" "+c.bird+take+" · "+when(c));
+}
+function syncClips(){
+    for (const node of controls) {
+        if(node.isConnected) updateButton(node);
+        else controls.delete(node);
+    }
+    icon(by("toggle"),clip.paused?"play":"pause","",clip.paused?"Resume excerpt":"Pause excerpt");
+    by("playAll").textContent=queue===null?"Play all":clip.paused?"Resume sequence":"Pause sequence";
+    if(current!==-1) {
+        const c=clips[current];
+        set("clipName",(c.source?"Unconfirmed · ":"")+c.bird);
+        set("clipMeta",when(c)+(c.source?" · Filed under "+c.source:""));
+    }
+    if(dialog.open && showingClip!==null && showingClip===current) updateButton(by("playPhoto"));
+}
+function stopClip(restore=false){
+    const focus=origin;
+    queue=null;
+    current=-1;
+    clip.pause();
+    clip.removeAttribute("src");
+    clip.load();
+    by("dock").hidden=true;
+    syncClips();
+    if(restore) (focus?.isConnected && focus.offsetWidth?focus:by("query")).focus();
+}
+function reportError(){
+    set("error","Audio could not play. Keep the media folder next to this page and try again.");
+}
+function resume(a){
+    set("error","");
+    a.play().catch(e=>{if(e.name!=="AbortError") reportError()});
+}
+function playClip(i,node,line=false){
+    mix.pause();
+    if (!line) queue=null;
+    if(i===current && !line) {
+        if (!clip.paused) clip.pause();
+        else resume(clip);
+        return;
+    }
+    origin=node;
+    current=i;
+    clip.src=clips[i].audio;
+    by("dock").hidden=dialog.open;
+    syncClips();
+    resume(clip);
+}
+function playSequence(){
+    if(queue!==null && !clip.paused){
+        clip.pause();
+        return;
+    }
+    if(queue!==null && current!==-1 && clip.paused){resume(clip);return}
+    queue=[...mixes[currentMix].features];
+    playClip(queue.shift(),by("playAll"),true);
+}
+by("playAll").onclick=playSequence;
+clip.onplay=clip.onpause=syncClips;
+clip.onended=()=>{
+    if(queue?.length) playClip(queue.shift(),origin,true);
+    else stopClip(by("dock").contains(document.activeElement));
+};
+clip.ontimeupdate=()=>{
+    if(current<0)return;
+    const seconds=Number.isFinite(clip.duration)?clip.duration:0;
+    by("clipSeek").value=seconds?1000*clip.currentTime/seconds:0;
+    by("clipSeek").setAttribute("aria-valuetext",timing(clip.currentTime)+" of "+timing(seconds));
+    set("clipTime",timing(clip.currentTime)+" / "+timing(seconds));
+};
+by("clipSeek").oninput=e=>{if(Number.isFinite(clip.duration))clip.currentTime=clip.duration*e.target.value/1000};
+by("toggle").onclick=()=>clip.paused?resume(clip):clip.pause();
+icon(by("stop"),"stop");
+by("stop").onclick=()=>stopClip(true);
+
+function showCover(name,state,date){
+    const b=bird.get(name), picture=image.get(name);
+    heroBird=name;
+    set("caller",name);
+    set("state",state);
+    set("date",date);
+    set("sci",b.sci);
+    by("portraitImg").hidden=!picture;
+    by("zoom").hidden=!picture;
+    by("placeholder").hidden=!!picture;
+    if(picture){
+        by("portraitImg").src=picture.image;
+        by("portraitImg").alt="Reference portrait of "+name;
+        by("zoom").setAttribute("aria-label","Open "+name+" portrait and credit");
+    }else set("placeholder",name.split(" ").map(x=>x[0]).slice(0,2).join(""));
+    by("sample").hidden=!first.has(name);
+    sampleButton(by("sample"),first.get(name));
+    if(by("say").checked)set("changes",state+". "+name+". "+date);
+}
+function progress(){
+    const selected=mixes[currentMix], t=mix.currentTime;
+    if (!selected) return;
+    seek.value=t;
+    seek.setAttribute("aria-valuetext",timing(t)+" of "+timing(selected.seconds));
+    set("clock",timing(t));
+    const count=selected.cues.length;
+    let i=selected.cues.findIndex(c=>t>=c.start && t<c.end);
+    const active=i>=0;
+    if (!active) i=selected.cues.findIndex(c=>c.start>t);
+    const end=i<0;
+    if(end) i=by("loop").getAttribute("aria-pressed")==="true"?0:count-1;
+    const c=selected.cues[i];
+    const key=[currentMix,i,active,mix.paused,end,mixStarted].join();
+    if(key===lastCue)return;
+    lastCue=key;
+    const status=active?(mix.paused?"Paused":"Now calling"):(end && !mix.loop?"Last call":"Up next");
+    if(!mixStarted) {
+        const cover=book.theme==="dawn" && image.has(sorted[0].name) && currentMix===0?sorted[0].name:c.bird;
+        showCover(cover,"On the cover",plural(bird.get(cover).days,"day")+" detected");
+    }else showCover(c.bird,status+" · "+(i+1)+" of "+count,when(c));
+    [...by("guideRows").children].forEach((b,n)=>b.setAttribute("aria-current",String(n===i && active)));
+}
+function jump(t,play=true){
+    mixStarted=true;
+    mix.currentTime=t;
+    if(play){stopClip();resume(mix)}
+    progress();
+}
+function adjacent(dir){
+    const cues=mixes[currentMix].cues;
+    const row=dir===1?cues.find(c=>c.start>mix.currentTime+.12)||cues[0]:
+        cues.findLast(c=>c.start<mix.currentTime-.6)||cues.at(-1);
+    jump(row.start);
+}
+function mixPlay(){
+    if(mix.paused){
+        stopClip();
+        mixStarted=true;
+        resume(mix);
+    } else mix.pause();
+}
+function mixStatus(){
+    icon(by("start"),mix.paused?"play":"pause","",mix.paused?"Play mix":"Pause mix");
+    progress();
+}
+mix.onplay=mix.onpause=mix.onended=mixStatus;
+mix.onseeked=mix.ontimeupdate=progress;
+seek.oninput=()=>jump(Number(seek.value),false);
+by("start").onclick=mixPlay;
+by("next").onclick=()=>adjacent(1);
+by("back").onclick=()=>adjacent(-1);
+icon(by("back"),"back");
+icon(by("next"),"next");
+icon(by("zoom"),"zoom");
+icon(by("guideOpen"),"list","Call guide");
+by("guideOpen").onclick=()=>guide.showModal();
+by("loop").onclick=()=>{
+    mix.loop=!mix.loop;
+    by("loop").setAttribute("aria-pressed",String(mix.loop));
+    icon(by("loop"),"loop",mix.loop?"Loop on":"Loop off",mix.loop?"Loop on":"Loop off");
+    lastCue="";progress();
+};
+icon(by("loop"),"loop","Loop on","Loop on");
+const mixNames={dawn:"Morning chorus",night:"Lake at night",highlights:"Highlights",field:"Field mix"};
+function selectMix(n){
+    if(n===currentMix && mix.getAttribute("src")) return;
+    mix.pause();
+    stopClip();
+    const m=mixes[n];
+    currentMix=n;
+    lastCue="";
+    mixStarted=false;
+    mix.src=m.audio;
+    mix.load();
+    seek.max=m.seconds;
+    set("duration",timing(m.seconds));
+    const chart=by("wave");
+    chart.replaceChildren();
+    const peaks=m.wave;
+    const svg=document.createElementNS("http://www.w3.org/2000/svg","path");
+    svg.setAttribute("stroke","var(--border)");
+    svg.setAttribute("stroke-width","3.5");
+    svg.setAttribute("stroke-linecap","round");
+    svg.setAttribute("d",peaks.map((height,k)=>"M"+(k*5+2)+" "+(40-height)+"v"+(height*2)).join(" "));
+    chart.append(svg);
+    const title=mixNames[m.kind];
+    const highlight=m.kind==="highlights";
+    const words=highlight?["Year in","highlights"]:intro;
+    heading.replaceChildren(words[0]+" ");
+    el(heading,"em",words[1]);
+    set("story",highlight
+        ?"A shorter listen across the year. Follow the portraits as each call begins, or use the listening guide to jump to a favorite."
+        :book.description||"Listen to the field recordings and follow each call through the year.");
+    set("scene",title+" · "+plural(m.cues.length,"recording")+" · "+plural(new Set(m.cues.map(c=>c.bird)).size,"species label"));
+    [...by("editions").children].forEach((b,k)=>b.setAttribute("aria-pressed",String(k===n)));
+    set("guideNote",title+" · Select a moment to hear it in the mix. The notes describe the whole recording, including other sounds. The clock shows elapsed playback time.");
+    by("guideRows").replaceChildren();
+    m.cues.forEach(c=>{
+        const b=button(by("guideRows"),"",()=>{guide.close();jump(c.start)});
+        el(b,"span",timing(c.start),"number");
+        const info=el(b,"span",c.bird+" · "+when(c));
+        el(info,"i",(c.end-c.start).toFixed(1)+" seconds. "+c.text);
+    });
+    const picks=by("featured");
+    picks.replaceChildren();
+    by("picks").hidden=!m.features.length;
+    const same=m.features.length>1&&new Set(m.features.map(k=>clips[k].bird)).size===1;
+    set("pickTitle",same?"One species, different calls":m.features.length===1?"A call to keep":"Calls to keep");
+    m.features.forEach((k,j)=>{
+        const c=clips[k], root=el(picks,"article","","pick");
+        if(!same && image.has(c.bird)){
+            const img=el(root,"img");img.src=image.get(c.bird).image;img.alt="";
+        }
+        const info=el(root,"div","","info");
+        if(same)el(info,"small","Take 0"+(j+1));
+        el(info,"h3",c.bird);
+        if(c.note)el(info,"div",c.note,"note");
+        el(info,"p",when(c));
+        sampleButton(el(info,"button"),k);
+        describe(root,c);
+    });
+    mixStatus();
+}
+icon(by("emblem"),book.theme);
+set("mode","Field recordings · "+book.year);
+const intro={
+    dawn:["The morning","chorus"],
+    night:["Night on","the lake"],
+    field:["A year","of birds"]
+}[book.theme];
+const heading=by("title");
+heading.replaceChildren();
+if (mixes.length) {
+    mixes.forEach((m,i)=>button(by("editions"),mixNames[m.kind],()=>selectMix(i)));
+    by("editions").hidden=mixes.length===1;
+    by("player").hidden=false;
+    selectMix(0);
+}else {
+    heading.append("A year ");
+    el(heading,"em","of birds");
+    set("story",plural(birds.length,"species label")+" across "+plural(book.days,"day")+" with records. Explore which birds turned up most often.");
+    const b=sorted[0];
+    showCover(b.name,"Most often heard",plural(b.days,"day")+" detected");
+    by("a11y").hidden=true;
+    set("mode","Field notes · "+book.year);
+}
+function stat(n,s){
+    const node=el(by("totals"),"div","","stat");
+    el(node,"strong",fmt(n));el(node,"span",s);
+}
+stat(birds.length,"Species labels");
+stat(total,book.unit==="detections"?"Detections":"Grouped events");
+stat(book.days,"Days with records");
+set("rankNote","Ranked by "+book.unit+" during months with records.");
+set("method",book.unit==="grouped events"?"An event groups records of the same label within a minute. Monthly bars show raw detections before grouping. A single bird can account for many events.":"One detection is a single model result. An individual bird can trigger many detections.");
+function ranked(root,rows){
+    rows.forEach((b,i)=>{
+        const item=el(root,"li","","listRow");
+        el(item,"span","0"+(i+1),"number");
+        const info=el(item,"div");
+        el(info,"strong",b.name);
+        el(info,"span",fmt(b.count)+" "+(b.count===1?book.unit.slice(0,-1):book.unit)+" · "+plural(b.days,"day"),"rowSub");
+        listen(item,b.name);
+    });
+}
+ranked(by("leaders"),sorted.slice(0,5));
+const rare=(a,b)=>a.days-b.days||a.count-b.count||a.name.localeCompare(b.name);
+const scarce=birds.filter(b=>b.score>=90).sort(rare).slice(0,4);
+by("scarce").hidden=!scarce.length;
+ranked(by("scarce").querySelector("ol"),scarce);
+by("leads").hidden=!leads.length;
+for(const i of leads){
+    const c=clips[i], root=el(by("leadList"),"article","","lead");
+    el(root,"small","Unconfirmed");
+    el(root,"strong",c.bird);
+    el(root,"p","Filed under "+c.source+" · "+when(c));
+    listen(root,c.bird);
+    describe(root,c);
+}
+function chart(k){
+    const bars=by("bars"), counts=k?book.periods:book.months, max=Math.max(...counts);
+    const labels=k?["12–6 am","6 am–noon","Noon–6 pm","6 pm–12 am"]:counts.map((n,i)=>month(i+1).slice(0,3));
+    [...by("graphMode").children].forEach((b,i)=>b.setAttribute("aria-pressed",String(i===k)));
+    bars.replaceChildren();
+    bars.className=k?"period":"";
+    counts.forEach((n,i)=>{
+        const row=el(bars,"div","","bar");
+        el(row,"span",labels[i]);
+        const track=el(row,"span","","track");
+        el(track,"span","","fill").style.width=(max?100*n/max:0)+"%";
+        el(row,"span",fmt(n));
+    });
+    const info=k?fmt(sum(counts))+" of "+fmt(total)+" "+book.unit+" have a time band. All times are local.":
+        fmt(sum(counts))+" raw detections. "+month(counts.indexOf(max)+1)+" had the most.";
+    set("graphText",info);
+}
+[...by("graphMode").children].forEach((b,i)=>b.onclick=()=>chart(i));
+chart(0);
+set("coverage",fmt(direct.size)+" of "+birds.length+" labels have reviewed clips. "+leads.length+" unconfirmed background "+(leads.length===1?"match":"matches")+". "+plural(birds.length-first.size,"label")+" without a local clip.");
+const filters={
+    all:()=>true, direct:b=>direct.has(b.name), lead:b=>first.has(b.name)&&!direct.has(b.name),
+    none:b=>!first.has(b.name), scarce:b=>b.days===1, seasonal:b=>b.seasonal
+};
+const order={
+    alpha:(a,b)=>a.name.localeCompare(b.name),count:(a,b)=>b.count-a.count||a.name.localeCompare(b.name),
+    rare,score:(a,b)=>b.score-a.score||b.count-a.count
+};
+const matches=(b,q)=>(b.name+" "+b.sci).toLowerCase().includes(q.trim().toLowerCase());
+let rows=[], visible=0;
+function drawMore(){
+    const start=visible;
+    for (const b of rows.slice(start,start+12)) {
+        const row=el(by("results"),"article","","birdRow");
+        const head=el(row,"div","","birdHead");
+        const info=el(head,"div");
+        el(info,"strong",b.name);
+        el(info,"i",b.sci);
+        listen(head,b.name);
+        const d=el(row,"details");
+        const group=takes.get(b.name)||[];
+        el(d,"summary",fmt(b.count)+" "+(b.count===1?book.unit.slice(0,-1):book.unit)+" · "+plural(b.days,"day")+(group.length>1?" · "+plural(group.length,"take"):""));
+        el(d,"p","Highest model score "+b.score+"%."+(b.seasonal?" Seasonal flag. Check this identification.":""));
+        group.forEach((index,j)=>{
+            const c=clips[index];
+            const line=el(d,"div","","take");
+            if(j)sampleButton(el(line,"button"),index);
+            const note=el(line,"div");
+            el(note,"strong",(c.source?"Unconfirmed · Filed under "+c.source+" · ":"")+(group.length>1?"Take "+(j+1)+" · ":"")+when(c));
+            el(note,"p",c.text);
+        });
+        visible++;
+    }
+    by("more").hidden=visible===rows.length;
+    set("found",rows.length?"Showing "+visible+" of "+plural(rows.length,"label"):"No matches. Try a different name or filter.");
+    if(start) by("results").children[start]?.querySelector("button,summary")?.focus();
+}
+function search(){
+    const choice=by("filter").value;
+    by("flagHelp").hidden=choice!=="seasonal";
+    rows=birds.filter(b=>matches(b,by("query").value)&&filters[choice](b)).sort(order[by("order").value]);
+    visible=0;
+    by("results").replaceChildren();
+    drawMore();
+}
+by("query").oninput=by("filter").onchange=by("order").onchange=search;
+by("more").onclick=drawMore;
+by("clear").onclick=()=>{
+    by("query").value="";by("filter").value="all";by("order").value="count";
+    search();by("query").focus();
+};
+search();
+let collection=[],slide=0;
+function showPhoto(index){
+    if(current!==-1) stopClip();
+    mix.pause();
+    slide=(index+collection.length)%collection.length;
+    const p=collection[slide];
+    set("photoName",p.bird);
+    by("full").src=p.image;by("full").alt=p.bird;
+    const caption=by("credit");
+    caption.textContent=bird.get(p.bird).sci+" · "+p.credit+" · ";
+    const source=el(caption,"a","iNaturalist");
+    source.href="https://www.inaturalist.org/photos/"+p.id;
+    caption.append(" · ");
+    const license=el(caption,"a",p.license==="cc0"?"CC0":"CC BY");
+    license.href="https://creativecommons.org/"+(p.license==="cc0"?"publicdomain/zero/1.0/":"licenses/by/4.0/");
+    caption.append(" · Metadata removed. Previews cropped.");
+    showingClip=first.get(p.bird);
+    sampleButton(by("playPhoto"),showingClip);
+    by("prevPhoto").disabled=by("nextPhoto").disabled=collection.length===1;
+    if(!dialog.open)dialog.showModal();
+    dialog.scrollTop=0;
+}
+function gallery(){
+    const results=photos.filter(p=>matches(bird.get(p.bird),by("imageQuery").value)).sort((a,b)=>a.bird.localeCompare(b.bird));
+    set("photoCount",results.length?plural(results.length,"portrait"):"No portraits match that name.");
+    by("tiles").replaceChildren();
+    results.forEach((p,j)=>{
+        const b=button(by("tiles"),"",()=>{collection=results;showPhoto(j)},"tile");
+        const img=el(b,"img");
+        img.alt="";
+        img.loading="lazy";img.src=p.image;
+        el(b,"strong",p.bird);
+        el(b,"i",bird.get(p.bird).sci);
+    });
+}
+by("zoom").onclick=()=>{
+    collection=photos;
+    showPhoto(photos.findIndex(p=>p.bird===heroBird));
+};
+by("gallery").hidden=!photos.length;
+document.querySelector('a[href="#gallery"]').hidden=!photos.length;
+by("imageQuery").oninput=gallery;
+by("prevPhoto").onclick=()=>showPhoto(slide-1);
+by("nextPhoto").onclick=()=>showPhoto(slide+1);
+dialog.onkeydown=e=>{
+    if(e.key==="ArrowRight"||e.key==="ArrowLeft"){
+        e.preventDefault();showPhoto(slide+(e.key==="ArrowRight"?1:-1));
+    }
+};
+dialog.onclose=()=>{showingClip=null;stopClip()};
+guide.onclose=()=>{if(!mix.paused)by("start").focus()};
+document.querySelectorAll(".close").forEach(b=>b.onclick=()=>b.closest("dialog").close());
+document.addEventListener("keydown",e=>{
+    if(e.key==="Escape" && !dialog.open && !guide.open && current!==-1 && e.target.type!=="search") stopClip(true);
+});
+document.addEventListener("focusin",e=>{
+    if(!by("dock").hidden && !by("dock").contains(e.target) && !guide.open && !dialog.open){
+        if(e.target.getBoundingClientRect().bottom>by("dock").getBoundingClientRect().top)
+            e.target.scrollIntoView({block:"center"});
+    }
+});
+by("photoName").setAttribute("aria-live","polite");
+gallery();
+
+</script>
+</body>
+</html>

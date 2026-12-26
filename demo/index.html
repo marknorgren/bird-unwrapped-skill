@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Hear six bird recordings from the Upper Midwest and turn your own BirdNET observations into an interactive listening guide.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; media-src 'self'; style-src 'unsafe-inline'; script-src 'sha256-JO82V8wa0YHXhB9VOdkugMiJ/MkOL6g7tHkeDCbOXzU='; base-uri 'none'; form-action 'none'">
+<title>Bird Unwrapped · Upper Midwest</title>
+<style>
+:root{--paper:#fbf8ef;--sun:#e8a526;--ink:#143b30;--text:#415c4f;--dim:#c6cebe;--burnt:#984714;--serif:Georgia,'Times New Roman',serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.55 system-ui,sans-serif}
+.wrap{margin:auto;width:min(91%,71rem)}
+a{color:inherit;text-underline-offset:.23em}
+a,button{touch-action:manipulation}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:.2rem solid currentColor;outline-offset:.26rem}
+header,nav,.brand,.line,.actions,footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem}
+header{padding:1.1rem 0;border-bottom:1px solid var(--dim)}
+.brand,nav a{min-height:2.75rem;display:inline-flex;align-items:center;text-decoration:none}
+.brand{font:700 1.48rem var(--serif);letter-spacing:-.055em;gap:.65rem}
+nav{font-size:.95rem;gap:1.65rem;font-weight:600}
+nav a:hover{text-decoration:underline}
+.skip{position:fixed;left:1rem;top:-12rem;padding:.7rem;background:white;color:#153e32;z-index:5}
+.skip:focus{top:.5rem}
+.hero{margin:clamp(1.8rem,4vw,3.2rem) 0 2rem;display:grid;grid-template-columns:1.25fr .8fr;gap:2.2rem;align-items:end}
+small{font:700 .75rem/1.7 ui-monospace,'Courier New',monospace;text-transform:uppercase;letter-spacing:.13em;color:var(--burnt)}
+h1,h2,h3,p,figure{margin:0}
+h1,h2,h3{font:400 2rem/1.06 var(--serif);letter-spacing:-.05em;text-wrap:balance}
+h1{font-size:clamp(3rem,5.8vw,4.9rem);margin-top:.3rem}
+h1 em{color:var(--burnt);font-weight:400}
+.intro{font-size:1.08rem;line-height:1.55;max-width:37ch;color:var(--text);padding-bottom:.5rem}
+.editions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(1.1rem,2.3vw,2rem);margin-bottom:2.4rem}
+article{background:#ecefdf;border-radius:1.25rem;overflow:hidden;display:flex;flex-direction:column}
+.night{background:#0e2634;color:#fff9ed;--ink:#fff9ed;--text:#c3d7df;--burnt:#a1d9e6;--dim:#40606f;--paper:#112d3e}
+.image{display:block;position:relative;overflow:hidden;aspect-ratio:2.02;background:#c5c7b2}
+.image:focus-visible{outline-offset:-.4rem;outline-color:white}
+img{width:100%;height:100%;object-fit:cover;vertical-align:middle;object-position:50% 48%}
+.night img{object-position:50% 45%}
+.copy{padding:1.3rem clamp(1.1rem,2vw,1.65rem) 1.45rem;flex:1;display:flex;flex-direction:column}
+.line{font-size:.85rem;gap:.2rem 1rem;color:var(--text);font-variant-numeric:tabular-nums}
+h2{font-size:clamp(2rem,3vw,2.95rem);margin:.5rem 0}
+h2 a{text-decoration:none}
+h2 a:hover{text-decoration:underline;text-decoration-thickness:.08rem}
+.copy p{color:var(--text);font-size:1rem;margin-bottom:1.2rem}
+.actions{margin-top:auto;border-top:1px solid var(--dim);padding-top:1.1rem;gap:.65rem 1rem}
+button,.go{display:inline-flex;align-items:center;justify-content:center;gap:.55rem;min-height:2.85rem;border:0;font:650 .95rem/1.35 system-ui,sans-serif}
+button{cursor:pointer;text-align:left;border-radius:2rem;background:var(--ink);color:var(--paper);padding:.7rem 1.05rem}
+button:focus-visible{outline-color:var(--ink)}
+button:hover,.go:hover{opacity:.88}
+button svg{fill:currentColor;flex:none}
+button .pause,button[aria-pressed=true] .play{display:none}
+button[aria-pressed=true] .pause{display:inline}
+.go{text-decoration:none}
+.go:hover{text-decoration:underline}
+.go span{font-size:1.25rem;font-weight:400}
+.notes{display:grid;grid-template-columns:1fr 1fr;gap:2rem 4rem;border-top:1px solid var(--dim);padding:2rem 0}
+h3{font-size:1.75rem}
+.notes p,footer{font-size:.95rem;color:var(--text)}
+.notes p{margin-top:.65rem}
+.notes a,nav a,footer a{font-weight:650}
+summary{cursor:pointer;display:list-item;width:fit-content;padding:.6rem 0}
+details{border-top:1px solid var(--dim);padding-top:.4rem;color:var(--text);font-size:.9rem}
+details p{margin:.3rem 0 1rem}
+footer{font-size:.88rem;gap:.5rem;padding:1rem 0 2.5rem}
+body{overflow-wrap:anywhere}
+[role=alert]:empty{display:none}
+@media(max-width:53rem){
+ .hero{grid-template-columns:1fr;gap:.7rem;margin:1.75rem 0 1.3rem}
+ .intro{max-width:60ch;font-size:1rem}
+ .image{aspect-ratio:1.6}
+ .actions{justify-content:flex-start}
+ .line{font-size:.8rem}
+}
+@media(max-width:44rem){
+ .wrap{width:min(91%,33rem)}
+ header{gap:.25rem .65rem;padding:.65rem 0}
+ nav{gap:1rem;font-size:.9rem}
+ .brand{font-size:1.3rem;gap:.45rem}
+ .brand svg{width:2.15rem}
+ .hero{margin-top:1.55rem}
+ .editions,.notes{grid-template-columns:minmax(0,1fr)}
+ .editions{margin-bottom:1.75rem}
+ .image{aspect-ratio:1.85}
+ .actions{justify-content:space-between;gap:.45rem}
+ button,.go{font-size:.88rem}
+ button{padding:.6rem .85rem}
+ .notes{padding:1.6rem 0}
+ .copy{padding:1.1rem}
+}
+@media(max-width:25rem){nav{width:100%;justify-content:flex-start;gap:1.35rem}.hero{margin-top:1.1rem}}
+@media(forced-colors:active){
+ :root,.night{--paper:Canvas;--ink:CanvasText;--text:CanvasText;--dim:CanvasText;--burnt:CanvasText}
+ article,.night,.skip,.image{background:Canvas;color:CanvasText}
+ article{border:1px solid CanvasText}
+ button{background:ButtonFace;color:ButtonText;border:1px solid ButtonText}
+ button[aria-pressed=true]{outline:2px solid Highlight;outline-offset:2px}
+ a,a:visited{color:LinkText}
+ a:focus-visible,summary:focus-visible,button:focus-visible{outline-color:Highlight}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#editions">Skip to recordings</a>
+<header class="wrap">
+  <a class="brand" href="index.html"><svg aria-hidden="true" width="46" height="40" viewBox="0 0 46 40"><path fill="currentColor" d="M2 30c11-2 9-15 24-16 1-7 12-9 14-1l6 2-6 2c-4 15-21 19-30 15l-8 3 4-4z"/><circle cx="34" cy="13" r="1.6" fill="var(--paper)"/><path d="M9 27q13-1 19-9M15 27q8 0 11-3" fill="none" stroke="var(--paper)" stroke-width="1.7" stroke-linecap="round"/><circle cx="14" cy="9" r="6" fill="var(--sun)"/></svg> Bird Unwrapped</a>
+  <nav aria-label="Project"><a href="guide.html">Make your own</a><a href="https://github.com/marknorgren/bird-unwrapped-skill">GitHub ↗</a></nav>
+</header>
+<main class="wrap">
+  <div class="hero">
+    <div><small>Bird Unwrapped demo · 2026</small><h1>Hear the <em>Upper Midwest</em></h1></div>
+    <p class="intro">Listen for three songbirds in the morning chorus or the changing voice of a loon. Open either recap to follow each call as it plays.</p>
+  </div>
+  <div class="editions" id="editions"><article class="dawn">
+<a class="image" href="dawn/index.html" aria-label="Open the morning chorus · American Goldfinch">
+<img src="dawn/media/7a9ef07a57a99eae3ced5a6023c706e19b41f1cb3bfb485ed67dea6e6f457524.jpg" alt="American Goldfinch"></a>
+<div class="copy">
+<div class="line"><small>American Goldfinch</small><span>Sample of 19 detections</span></div>
+<h2><a href="dawn/index.html">The morning chorus</a></h2>
+<p>Listen for a trill that gathers speed, then a cascade of higher notes.</p>
+<div class="actions">
+<audio src="dawn/media/7bc2a04e19a8e4ec63d316052bf5832b7789c26304c44ed761a3c59d6ea91371.mp3" preload="none" data-bird="American Goldfinch"></audio>
+<button type="button" aria-pressed="false" aria-label="Play sample · American Goldfinch">
+<svg width="15" height="16" aria-hidden="true" viewBox="0 0 15 16"><path class="play" d="M3 1v14L14 8Z"/><path class="pause" d="M2 2h4v12H2zm7 0h4v12H9z"/></svg>
+<span>Play sample</span></button>
+<a class="go" href="dawn/index.html" aria-label="Open recap · The morning chorus">Open recap <span aria-hidden="true">→</span></a>
+</div></div></article>
+<article class="night">
+<a class="image" href="night/index.html" aria-label="Open night on the lake · Common Loon">
+<img src="night/media/c3c63c6c945910ae1b8f7a508a479077c6116ea008a5df1bc0806420effaafcb.jpg" alt="Common Loon"></a>
+<div class="copy">
+<div class="line"><small>Common Loon</small><span>Sample of 11 detections</span></div>
+<h2><a href="night/index.html">Night on the lake</a></h2>
+<p>Hear a low whistle give way to a rippling tremolo and two rising notes.</p>
+<div class="actions">
+<audio src="night/media/fb3a4a35793653be704e21d11db2f9cbcf6ded8c0cbe9997ae25ed412a71ade8.mp3" preload="none" data-bird="Common Loon"></audio>
+<button type="button" aria-pressed="false" aria-label="Play sample · Common Loon">
+<svg width="15" height="16" aria-hidden="true" viewBox="0 0 15 16"><path class="play" d="M3 1v14L14 8Z"/><path class="pause" d="M2 2h4v12H2zm7 0h4v12H9z"/></svg>
+<span>Play sample</span></button>
+<a class="go" href="night/index.html" aria-label="Open recap · Night on the lake">Open recap <span aria-hidden="true">→</span></a>
+</div></div></article></div>
+  <p role="alert" id="error"></p>
+  <div class="notes">
+    <div><h3>About the recordings</h3>
+      <p>These two selections show a small part of 2026. Each detection is a BirdNET identification. The same bird can trigger many detections, and the model can get a call wrong.</p>
+      <p>The recaps show local time bands and months. Each has its own sample of detections and a short mix of three recordings.</p></div>
+    <div><h3>Make a recap of your own</h3>
+      <p>Bird Unwrapped turns a BirdNET CSV into an offline birding journal. Add your favorite calls, check the recordings for voices, and decide what to share.</p>
+      <p><a href="guide.html">Get started</a></p></div>
+  </div>
+  <details><summary>Reference photos and credits</summary>
+    <p>Portraits illustrate the species. They were taken separately from these recordings. Previews are cropped and image metadata has been removed.</p>
+    <p>American Goldfinch · no rights reserved ·
+<a href="https://www.inaturalist.org/photos/714725247">iNaturalist</a> ·
+<a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a></p>
+<p>Common Loon · (c) Andrew Hrycyna, some rights reserved (CC BY) ·
+<a href="https://www.inaturalist.org/photos/209710844">iNaturalist</a> ·
+<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+  </details>
+</main>
+<footer class="wrap"><span>Bird Unwrapped · Upper Midwest</span><a href="guide.html#rights">Code and media rights</a></footer>
+<script>
+const cards = document.querySelectorAll("article");
+const error = document.getElementById("error");
+for (const card of cards) {
+    const sound = card.querySelector("audio");
+    const button = card.querySelector("button");
+    function state(playing) {
+        button.setAttribute("aria-pressed", String(playing));
+        button.querySelector("span").textContent = playing ? "Pause sample" : "Play sample";
+        button.setAttribute("aria-label", button.textContent.trim() + " · " + sound.dataset.bird);
+    }
+    button.addEventListener("click", async () => {
+        if (!sound.paused) {
+            sound.pause();
+            return;
+        }
+        error.textContent = "";
+        for (const other of document.querySelectorAll("audio")) {
+            if (other !== sound) {
+                other.pause();
+                other.currentTime = 0;
+            }
+        }
+        try {
+            await sound.play();
+        } catch (e) {
+            if (e.name !== "AbortError") error.textContent = "Could not play that sample. Open the recap to try another recording.";
+        }
+    });
+    sound.addEventListener("play", () => state(true));
+    sound.addEventListener("pause", () => state(false));
+    sound.addEventListener("ended", () => state(false));
+}
+window.addEventListener("pagehide", () => document.querySelectorAll("audio").forEach(a => a.pause()));
+</script>
+</body>
+</html>

@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en" data-theme="{{THEME}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; media-src 'self'; script-src 'sha256-{{SCRIPT_HASH}}'; style-src 'unsafe-inline'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>{{TITLE}} · Bird Unwrapped {{YEAR}}</title>
+<style>
+{{STYLE}}
+</style>
+</head>
+<body>
+<a class="skip" href="#listen">Skip to recording</a>
+<header class="mast wrap">
+<a href="#listen" class="brand"><svg aria-hidden="true" width="46" height="40" viewBox="0 0 46 40"><path fill="currentColor" d="M2 30c11-2 9-15 24-16 1-7 12-9 14-1l6 2-6 2c-4 15-21 19-30 15l-8 3 4-4z"/><circle cx="34" cy="13" r="1.6" fill="var(--paper)"/><path d="M9 27q13-1 19-9M15 27q8 0 11-3" fill="none" stroke="var(--paper)" stroke-width="1.7" stroke-linecap="round"/><circle cx="14" cy="9" r="6" fill="var(--sun)"/></svg>Bird Unwrapped <span>{{YEAR}}</span></a>
+<nav aria-label="Sections"><a href="#listen">Listen</a><a href="#year">The year</a><a href="#birds">Birds</a><a href="#gallery">Portraits</a></nav>
+</header>
+<main>
+<section id="listen" class="wrap" aria-labelledby="title">
+<div class="hero">
+<div class="intro">
+<div class="eyebrow"><span id="emblem" aria-hidden="true"></span><span id="mode">Field recordings</span></div>
+<h1 id="title">{{TITLE}}</h1>
+<p id="story"></p>
+<div id="player" hidden>
+<div class="switches" role="group" aria-label="Choose a mix" id="editions"></div>
+<div class="transport">
+<button type="button" id="start" class="round primary" aria-label="Play mix"></button>
+<div class="timeline">
+<div class="wave"><svg id="wave" viewBox="0 0 640 80" preserveAspectRatio="none" aria-hidden="true"></svg>
+<input id="seek" type="range" min="0" max="300" step="0.1" value="0" aria-label="Seek through mix"></div>
+<div class="times"><span id="clock">0:00</span><span id="duration"></span></div>
+</div>
+</div>
+<div class="actions">
+<button id="back" aria-label="Previous call"></button>
+<button id="next" aria-label="Next call"></button>
+<button id="loop" aria-pressed="true"></button>
+<button id="guideOpen" aria-haspopup="dialog"></button>
+</div>
+<audio id="mix" preload="metadata" loop></audio>
+</div>
+</div>
+<figure class="portrait" id="portrait">
+<div class="heroPhoto"><img id="portraitImg" alt="" hidden><div id="placeholder" hidden></div>
+<button id="zoom" class="photoTool" aria-label="Open portrait and credit"></button></div>
+<figcaption>
+<div><small id="state"></small><h2 id="caller"></h2><i id="sci"></i></div>
+<div class="side"><span id="date"></span><button id="sample"></button></div>
+</figcaption></figure>
+</div>
+<div id="a11y" class="meta"><span id="scene"></span><label><input id="say" type="checkbox"> Announce bird changes</label></div>
+<div id="changes" class="sr" role="status" aria-atomic="true"></div>
+<p id="error" role="alert"></p>
+</section>
+<section id="picks" class="tint" hidden>
+<div class="wrap"><div class="heading"><div><small>Close listening</small><h2 id="pickTitle">Calls to keep</h2></div>
+<button class="outline" id="playAll">Play all</button></div><div id="featured"></div></div>
+</section>
+<section class="wrap block" id="year">
+<small>Year in sound · {{YEAR}}</small>
+<h2 id="yearTitle">The year in numbers</h2>
+<div id="totals"></div>
+<div class="columns">
+<div><h3>Most often heard</h3><p id="rankNote"></p><ol id="leaders"></ol></div>
+<div id="graph"><h3>Listening patterns</h3><div id="graphMode" class="switches" role="group" aria-label="Choose a chart"><button aria-pressed="true">Month</button><button aria-pressed="false">Time of day</button></div>
+<div id="bars"></div>
+<p id="graphText" role="status"></p></div></div>
+<details><summary>How to read these numbers</summary><p id="method"></p><p>BirdNET suggests a bird from the sound. Several birds may share a recording. A high score can still be wrong. A blank month may mean the recorder was offline. The charts describe the available records, not a full census.</p></details>
+<div class="columns notes">
+<div id="scarce"><h3>Fewest days on record</h3><p>Labels with at least one score of 90% or higher, ordered by days detected. A short stay here says little about global rarity.</p><ol></ol></div>
+<div id="leads"><h3>In the background</h3><p>These possible calls were heard in recordings filed under other birds. They add no detections to the totals.</p><div id="leadList"></div></div>
+</div>
+</section>
+<section id="birds" class="tint"><div class="wrap">
+<small>The field index</small><h2>Find a bird</h2><p id="coverage"></p>
+<div class="filters">
+<label>Search<input type="search" id="query" placeholder="Common or scientific name"></label>
+<label>Show<select id="filter"><option value="all">All birds</option><option value="direct">Reviewed clips</option><option value="lead">Unconfirmed</option><option value="none">No clip</option><option value="scarce">One day only</option><option value="seasonal">Seasonal flags</option></select></label>
+<label>Order by<select id="order"><option value="count">Most records</option><option value="alpha">Name</option><option value="rare">Fewest days</option><option value="score">Highest score</option></select></label>
+</div>
+<div class="heading searchMeta"><p id="found" role="status"></p><button id="clear">Reset</button></div>
+<p id="flagHelp" hidden>These model flags indicate a low seasonal range score on multiple dates. They need independent review.</p>
+<div id="results"></div>
+<button class="outline" id="more">Show more birds</button>
+</div></section>
+<section class="wrap block" id="gallery">
+<div class="heading"><div><small>Reference photographs</small><h2>Field portraits</h2></div><label>Find a portrait<input type="search" id="imageQuery" placeholder="Bird name"></label></div>
+<p>Open a portrait for the full photograph, credit and recording. These reference images show the species and were taken separately.</p>
+<p id="photoCount" role="status"></p><div id="tiles"></div>
+</section>
+</main>
+<footer class="wrap"><a href="#listen">Back to the top ↑</a><p>Bird Unwrapped · {{YEAR}} <span>Recording times are grouped to protect the site. Bird IDs are estimates.</span></p></footer>
+<dialog id="lightbox" aria-labelledby="photoName"><div class="dialogHead"><h2 id="photoName"></h2><button class="close" autofocus>Close</button></div>
+<img class="large" alt="" id="full"><div class="credit" id="credit"></div>
+<div class="dialogActions"><button id="prevPhoto">← Previous</button><button id="playPhoto"></button><button id="nextPhoto">Next →</button></div></dialog>
+<dialog id="guide" aria-labelledby="guideTitle"><div class="dialogHead"><h2 id="guideTitle">Listening guide</h2><button class="close" autofocus>Close</button></div>
+<p id="guideNote"></p><div id="guideRows"></div></dialog>
+<div id="dock" hidden><div class="wrap">
+<button id="toggle" class="round"></button><div class="clipInfo"><strong id="clipName"></strong><span id="clipMeta"></span></div>
+<input aria-label="Seek through excerpt" id="clipSeek" type="range" min="0" max="1000" value="0"><span id="clipTime"></span><button id="stop" aria-label="Close excerpt player"></button>
+</div></div>
+<audio id="clip" preload="none"></audio>
+<noscript>This local listening guide needs JavaScript to play recordings and filter birds.</noscript>
+<script id="book" type="application/json">{{BOOK}}</script>
+<script>
+{{CODE}}
+</script>
+</body>
+</html>

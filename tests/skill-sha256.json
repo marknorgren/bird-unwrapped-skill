@@ -1,0 +1,12 @@
+{
+  "bird-unwrapped/SKILL.md": "b56aeb767652ee2cd3516ab117d479bb55683dbd9dea502aac4c46f85f3183b4",
+  "bird-unwrapped/agents/openai.yaml": "8e764cf21f338ce054da5f43c6e111cf4dfdb92302379b074fd5d93426b924a1",
+  "bird-unwrapped/references/inputs.md": "1f8b352cc899e5cbbe2d30072881adcf90d4718e838d9e63d9f60910271bd2da",
+  "bird-unwrapped/references/privacy.md": "d0c958303f4592742b75ed094db047d4bb91ed123b2da406c08e11f8c5868ca2",
+  "bird-unwrapped/scripts/ambience.py": "44d740aac45807bee6fb496978c79869b8831705055369a645e970fa697d3bdf",
+  "bird-unwrapped/scripts/fieldbook.py": "120fc3c8a54e22fad61fc5d27a677a778a35ac6659276a97ae74b18f5a57685a",
+  "bird-unwrapped/scripts/player.css": "d903ff9f4b7bfe060b25e8db1bb1fa700ec6d6e47370f149831d3eb21cf5a05c",
+  "bird-unwrapped/scripts/player.html": "d166a4e0b98113d32c7474ce5067c95c8b603e30b86a816d421346b16577e20c",
+  "bird-unwrapped/scripts/player.js": "3303449ce81b7ea64a049ebfa535f269762a0f9aeeeac1f024db098ee82ed3c5",
+  "bird-unwrapped/scripts/recordings.py": "cde8ea672d7eaa164df3414cb01b05eb3b09a18c6ee1a4c930547ed73da7351f"
+}
