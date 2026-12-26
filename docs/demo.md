@@ -39,7 +39,7 @@ To include a downloadable skill ZIP, run
 python3 tools/build_demo.py --output build/demo-with-skill --with-skill
 ```
 
-The ZIP contains the ten reviewed skill files and their MIT license. The
+The ZIP contains the reviewed skill files and their MIT license. The
 packager checks each source file against `tests/skill-sha256.json`. Review
 changes before updating this manifest.
 
@@ -49,7 +49,9 @@ credited portrait and a direct excerpt of the American Goldfinch in the
 morning and the Common Loon at night. For other species and your own
 recordings, follow the [input guide](../bird-unwrapped/references/inputs.md).
 
-The [offline tests](../tests/test_offline.py) verify the source manifest,
+The [Pi tests](../tests/test_from_pi.py) run the SSH reader against invented
+station data without a network or microphone. The
+[offline tests](../tests/test_offline.py) verify the source manifest,
 silent example, error handling, local links, archive and demo rebuild.
 Review playback, private details, bird identifications and permissions
 before releasing a site.

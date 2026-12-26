@@ -100,7 +100,7 @@ def write_json(path, value):
         json.dump(value,f,indent=2,allow_nan=False)
 
 
-def review(source, directory, year, output, *, theme="field", model=None, approved=None):
+def review(source, directory, year, output, *, theme="field", model=None, approved=None, report=True):
     book = validate(read_csv(source,year,theme))
     takes,missing = entries(source,directory,year)
     rows = defaultdict(list)
@@ -145,14 +145,19 @@ def review(source, directory, year, output, *, theme="field", model=None, approv
                                  start=round(start,4),end=round(min(duration,start+3),4)))
                 best.sort(key=lambda r:-r["logit"])
                 del best[5:]
-    write_json(output,dict(input_sha256=digest(source.read_bytes()),year=year,theme=theme,
-                           missing_files=missing,skipped_rows=skipped,unsupported=unsupported,
-                           primary=[r for name in sorted(rows) for r in rows[name]],
-                           background=[r for name in sorted(other) for r in other[name]]))
-    print(len(rows),"labels with audio.",len(other),"labels ranked for background review.",
-          missing,"missing files.",len(skipped),"undecodable.",len(unsupported),"unsupported labels.")
-    if not lookup and gaps:
-        print("No automated background ranking. Review other takes by ear and disclose that limit.")
+    sheet = dict(input_sha256=digest(source.read_bytes()), year=year, theme=theme,
+                 missing_files=missing, skipped_rows=skipped, unsupported=unsupported,
+                 primary=[r for name in sorted(rows) for r in rows[name]],
+                 background=[r for name in sorted(other) for r in other[name]])
+    write_json(output, sheet)
+    if report:
+        print(sum(bool(takes) for takes in rows.values()), "labels with audio.",
+              len(other), "labels ranked for background review.",
+              missing, "rows without a local file.", len(skipped), "undecodable.",
+              len(unsupported), "unsupported labels.")
+        if not lookup and gaps:
+            print("No automated background ranking. Review other takes by ear and disclose that limit.")
+    return sheet
 
 
 def write_wav(path,pcm):
