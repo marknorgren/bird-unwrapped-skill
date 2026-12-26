@@ -1,5 +1,7 @@
 # From detections to a listening guide
 
+For a recorder you can reach over SSH, start with the [Raspberry Pi guide](raspberry-pi.md). Its silent recap is already built. If you requested recordings, continue at the listening step with the generated candidates.json.
+
 Run the commands from the extracted skill folder. Substitute your own private working directory, year and filenames. Keep each station in a different directory. Every output path must be new. The renderer works with local files and plain Python. Media processing uses FFmpeg with MP3 support. The optional model pass also uses NumPy and LiteRT already available on your machine.
 
 ## One row per detection

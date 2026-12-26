@@ -1,13 +1,14 @@
 # Bird Unwrapped
 
-Turn a year of BirdNET detections into a listening guide you can open offline.
+Turn a year of [BirdNET](https://birdnet.cornell.edu/) detections into a listening guide you can open offline.
 Follow the portraits as a mix plays, jump to a favorite call or see which
-species turned up most often. Your recordings stay on your computer.
+species turned up most often. You choose which recordings to copy and share.
 
 | What you want to do | Where to start | What you need |
 | --- | --- | --- |
 | Listen now | [Play the Upper Midwest demo](https://here.mrkd.co/s/bird-unwrapped-upper-midwest/) | A browser |
 | Listen offline or try the example | [Download the full project ZIP](https://github.com/marknorgren/bird-unwrapped-skill/archive/refs/heads/main.zip) | Browser for playback, Python 3.11+ for the example |
+| Read a Raspberry Pi | [Connect over SSH](#make-a-recap-from-your-pi) | Either ZIP, SSH access and Python 3.11+ on both computers |
 | Use the skill with your own data | [Download the skill only](https://here.mrkd.co/s/bird-unwrapped-upper-midwest/bird-unwrapped.zip) | Python 3.11+, plus FFmpeg for media |
 
 The full project includes the skill, demo, example CSV and build tools.
@@ -27,6 +28,54 @@ Back button to return and compare the Common Loon’s whistle and tremolo in
 
 The [demo notes](docs/demo.md) explain the six reviewed recordings and two
 small samples of 2026 detections. One bird can trigger many detections.
+
+## What runs on our Raspberry Pi
+
+A USB microphone feeds a [Raspberry Pi 4](https://www.raspberrypi.com/products/raspberry-pi-4-model-b/).
+[BirdNET](https://birdnet.cornell.edu/) is the sound identification project
+behind the detections.
+
+- [BirdNET-Pi](https://github.com/Nachtzuster/BirdNET-Pi) records the audio
+  and saves detections and short clips. We use the
+  [AvianVisitors](https://github.com/Twarner491/AvianVisitors) fork for
+  its local dashboard and recording browser.
+- [BirdNET-Go](https://github.com/tphakala/birdnet-go) runs alongside it
+  in Docker. It listens to a copy of the same microphone stream and keeps
+  its own detection history.
+
+You only need one of those recorders. Bird Unwrapped runs on your computer
+and reads one history at a time. If both systems heard the same robin,
+adding their counts together could count one call twice.
+
+## Make a recap from your Pi
+
+Use a Pi you can already reach over SSH without a password prompt. In the
+full project or the skill-only ZIP, open the `bird-unwrapped/` folder
+containing `SKILL.md`.
+Replace `gardenpi` with your SSH alias or `user@host` and change the year.
+
+**With an agent**, point it at [the skill](bird-unwrapped/SKILL.md) and try this prompt.
+
+> Use $bird-unwrapped to make my 2026 recap from gardenpi over SSH.
+> Read detections only. Build a private offline site and show me which
+> species turned up most often.
+
+**In a terminal**, run this from that same folder.
+
+```sh
+python3 scripts/from_pi.py gardenpi 2026 ~/BirdRecaps/garden-2026
+```
+
+Open `~/BirdRecaps/garden-2026/site/index.html`. This first pass is silent.
+The command reads saved detections without opening the microphone or
+changing any services. It uses Python 3.11+ with SQLite on the Pi.
+
+The importer prefers BirdNET-Pi when both stores exist. Use `--source go`
+to choose BirdNET-Go. For audio, use a fresh folder and add
+`--clips-per-species 2` to prepare a private listening queue.
+The [Raspberry Pi guide](bird-unwrapped/references/raspberry-pi.md) covers
+SSH access, custom paths, timezones, clip review and building a mix.
+If all you have is a CSV, follow [the local workflow](#use-your-own-recordings).
 
 ## Build your first recap
 
