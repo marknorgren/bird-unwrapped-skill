@@ -14,6 +14,7 @@ import wave
 import ambience
 from fieldbook import (convert, digest, integer, number, read_csv, require, safe,
                        validate, THEMES)
+from pi_reader import MAX_FOCUSED, matches, spread_dates
 
 RATE = ambience.RATE
 
@@ -51,8 +52,8 @@ def entries(source, directory, year):
             if not filename or not local(directory,filename).is_file():
                 missing += 1
                 continue
-            takes.append(dict(row=i, bird=row["Com_Name"].strip(), file=filename, month=stamp.month,
-                              period=stamp.hour//6, score=float(row["Confidence"])))
+            takes.append(dict(row=i, at=stamp.isoformat(' '), bird=row["Com_Name"].strip(),
+                              file=filename, month=stamp.month, period=stamp.hour//6, score=float(row["Confidence"])))
     return takes,missing
 
 
@@ -100,8 +101,13 @@ def write_json(path, value):
         json.dump(value,f,indent=2,allow_nan=False)
 
 
-def review(source, directory, year, output, *, theme="field", model=None, approved=None, report=True):
+def review(source, directory, year, output, *, theme="field", model=None, approved=None, report=True, focus=None):
     book = validate(read_csv(source,year,theme))
+    if focus is not None:
+        require(focus.isprintable() and 1 <= len(focus.strip()) <= 100, "Choose one full species name")
+        focus = focus.strip()
+    selected = {b['name'] for b in book['birds'] if matches(focus, b['sci'], b['name'])}
+    limit = MAX_FOCUSED if focus else 5
     takes,missing = entries(source,directory,year)
     rows = defaultdict(list)
     other = defaultdict(list)
@@ -118,13 +124,20 @@ def review(source, directory, year, output, *, theme="field", model=None, approv
     if model and gaps:
         lookup,unsupported = ranker(model,gaps)
     visited = set()
-    for candidate in sorted(takes,key=lambda r:-r["score"]):
+    queue = sorted(takes, key=lambda r: -r["score"])
+    if focus:
+        primary = [r for r in queue if r["bird"] in selected]
+        others = [r for r in queue if r["bird"] not in selected] if lookup else []
+        queue = spread_dates(primary, lambda r: r["at"][:10]) + others
+    for position, candidate in enumerate(queue, 1):
+        if focus and len(queue) > 25 and (position == 1 or position % 50 == 0):
+            print(f"Checking recording {position:,} of {len(queue):,} locally…", flush=True)
         name = candidate["bird"]
         file = candidate["file"]
         if (name,file) in visited:
             continue
         visited.add((name,file))
-        if not lookup and len(rows[name])>=5:
+        if not lookup and (name not in selected or len(rows[name])>=limit):
             continue
         rate = 48000 if lookup else RATE
         try:
@@ -134,7 +147,7 @@ def review(source, directory, year, output, *, theme="field", model=None, approv
             continue
         duration = len(pcm)/(rate*2)
         item = dict(candidate,sha256=sha,start=0,end=round(duration,4),reviewed=False,text="")
-        if len(rows[name])<5:
+        if name in selected and len(rows[name])<limit:
             rows[name].append(item)
         if lookup:
             for proposed,(score,start) in lookup(pcm).items():
@@ -151,7 +164,12 @@ def review(source, directory, year, output, *, theme="field", model=None, approv
                  background=[r for name in sorted(other) for r in other[name]])
     write_json(output, sheet)
     if report:
-        print(sum(bool(takes) for takes in rows.values()), "labels with audio.",
+        labels = sum(bool(group) for group in rows.values())
+        if focus and not selected:
+            print("No matching species. Check the full common or scientific name in the CSV.")
+        count = len(sheet["primary"])
+        print(count, "primary candidate." if count == 1 else "primary candidates.",
+              labels, "label with audio." if labels == 1 else "labels with audio.",
               len(other), "labels ranked for background review.",
               missing, "rows without a local file.", len(skipped), "undecodable.",
               len(unsupported), "unsupported labels.")
@@ -216,6 +234,8 @@ def choose(sheet, directory, output, previous=None):
             sha,pcm = decode(local(directory,item["file"]))
             require(sha==item["sha256"],"Recording changed since review")
             title = name if category=="primary" else f"Unconfirmed {name} in {safe(item['source'])}"
+            if item.get("at"):
+                title += " · " + datetime.strptime(item["at"], "%Y-%m-%d %H:%M:%S").isoformat(" ")
             print(f"\n{title} · {item['file']} · {len(pcm)/(RATE*2):.3f} seconds")
             start,end = item["start"],item["end"]
             number(start,0,30)
@@ -343,6 +363,7 @@ def main():
             p.add_argument("year",type=int)
             p.add_argument("sheet",type=Path)
             p.add_argument("--theme",choices=THEMES,default="field")
+            p.add_argument("--clip-species", help="Queue up to 500 primary clips for one exact common or scientific name")
             p.add_argument("--model",type=Path)
             p.add_argument("--approved",type=Path)
         else:
@@ -356,7 +377,7 @@ def main():
             choose(args.sheet,args.recordings,args.output,args.previous)
         elif args.command=="review":
             review(args.csv,args.recordings,args.year,args.sheet,theme=args.theme,
-                   model=args.model,approved=args.approved)
+                   model=args.model,approved=args.approved,focus=args.clip_species)
         else:
             require(args.seconds is not None or args.ambience is None,"Use --seconds with --ambience")
             assemble(args.csv,args.recordings,args.sheet,args.folder,args.seconds,args.ambience)

@@ -51,7 +51,7 @@ function icon(node,key,label="",name=""){
 }
 const mix=by("mix"), clip=by("clip"), seek=by("seek");
 const dialog=by("lightbox"), guide=by("guide");
-let current=-1, currentMix=0, queue=null, origin=null, lastCue="", heroBird="", mixStarted=false, showingClip=null;
+let current=-1, currentMix=0, queue=null, origin=null, lastCue="", heroBird="", heroSample, mixStarted=false, showingClip=null;
 const controls = new Set();
 function describe(root,c){
     const d=el(root,"details");
@@ -161,9 +161,17 @@ by("toggle").onclick=()=>clip.paused?resume(clip):clip.pause();
 icon(by("stop"),"stop");
 by("stop").onclick=()=>stopClip(true);
 
-function showCover(name,state,date){
+function cueSample(cue){
+    // A species can sing more than once. Use the excerpt described by this cue.
+    return takes.get(cue.bird)?.find(i=>{
+        const clip=clips[i];
+        return !clip.source && clip.month===cue.month && clip.period===cue.period && clip.text===cue.text;
+    });
+}
+function showCover(name,state,date,sample=first.get(name)){
     const b=bird.get(name), picture=image.get(name);
     heroBird=name;
+    heroSample=sample;
     set("caller",name);
     set("state",state);
     set("date",date);
@@ -177,7 +185,7 @@ function showCover(name,state,date){
         by("zoom").setAttribute("aria-label","Open "+name+" portrait and credit");
     }else set("placeholder",name.split(" ").map(x=>x[0]).slice(0,2).join(""));
     by("sample").hidden=!first.has(name);
-    sampleButton(by("sample"),first.get(name));
+    sampleButton(by("sample"),sample);
     if(by("say").checked)set("changes",state+". "+name+". "+date);
 }
 function progress(){
@@ -200,7 +208,7 @@ function progress(){
     if(!mixStarted) {
         const cover=book.theme==="dawn" && image.has(sorted[0].name) && currentMix===0?sorted[0].name:c.bird;
         showCover(cover,"On the cover",plural(bird.get(cover).days,"day")+" detected");
-    }else showCover(c.bird,status+" · "+(i+1)+" of "+count,when(c));
+    }else showCover(c.bird,status+" · "+(i+1)+" of "+count,when(c),cueSample(c));
     [...by("guideRows").children].forEach((b,n)=>b.setAttribute("aria-current",String(n===i && active)));
 }
 function jump(t,play=true){
@@ -433,7 +441,7 @@ by("clear").onclick=()=>{
 };
 search();
 let collection=[],slide=0;
-function showPhoto(index){
+function showPhoto(index,sample){
     if(current!==-1) stopClip();
     mix.pause();
     slide=(index+collection.length)%collection.length;
@@ -448,7 +456,7 @@ function showPhoto(index){
     const license=el(caption,"a",p.license==="cc0"?"CC0":"CC BY");
     license.href="https://creativecommons.org/"+(p.license==="cc0"?"publicdomain/zero/1.0/":"licenses/by/4.0/");
     caption.append(" · Metadata removed. Previews cropped.");
-    showingClip=first.get(p.bird);
+    showingClip=sample??first.get(p.bird);
     sampleButton(by("playPhoto"),showingClip);
     by("prevPhoto").disabled=by("nextPhoto").disabled=collection.length===1;
     if(!dialog.open)dialog.showModal();
@@ -469,7 +477,7 @@ function gallery(){
 }
 by("zoom").onclick=()=>{
     collection=photos;
-    showPhoto(photos.findIndex(p=>p.bird===heroBird));
+    showPhoto(photos.findIndex(p=>p.bird===heroBird),heroSample);
 };
 by("gallery").hidden=!photos.length;
 document.querySelector('a[href="#gallery"]').hidden=!photos.length;

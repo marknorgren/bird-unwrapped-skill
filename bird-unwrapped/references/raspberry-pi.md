@@ -89,15 +89,31 @@ uses another output folder and asks for at most two takes per species.
 python3 scripts/from_pi.py gardenpi 2026 ~/BirdRecaps/dawn-2026 --source pi --clips-per-species 2 --theme dawn
 ```
 
+For a single species, choose a larger sample and a different output folder.
+
+```sh
+python3 scripts/from_pi.py gardenpi 2026 ~/BirdRecaps/loons-2026 --clip-species "Common Loon" --clips-per-species 24 --theme night
+```
+
+Use the exact common or scientific name, such as `Gavia immer`. Case does
+not matter. The Pi reads recordings only for that label. All species still
+count in the recap. A misspelling leaves the queue empty. The focused
+queue offers one candidate per recording date before second choices,
+with higher confidence first in each round. Missing files can leave gaps.
+Check the local date and time shown when listening and skip repeated audio
+from overlapping files. `--theme night` changes the presentation. It includes
+daytime recordings too. The same applies to `--theme dawn`.
+
 The silent site is available immediately after import. The `takes/` folder
 and `candidates.json` are private. Candidates are ranked by detector
 confidence, which cannot tell you how clear a song sounds. The reader tries
-lower-ranked files when earlier files have expired. A blank `File_Name` in
+other files when earlier files have expired. A blank `File_Name` in
 `detections.csv` means no take was copied for that row. The detection still
 counts.
 
-The importer accepts up to five takes per species, up to 8 MiB per take
-and 96 MiB of source audio per run. It can read WAV, MP3, FLAC, Ogg, Opus,
+Without a target, the importer accepts up to five takes per species. With
+`--clip-species`, choose 1 to 500 for that one label. Both modes allow
+up to 8 MiB per take and 96 MiB of source audio per run. It can read WAV, MP3, FLAC, Ogg, Opus,
 AAC and M4A files. Formats other than WAV and MP3 are converted locally.
 The review queue examines up to 30 seconds of each candidate. Missing,
 linked, oversized or undecodable files can leave gaps. No clip is approved
@@ -133,6 +149,12 @@ portraits, a quiet background and the `night` theme.
   can sign in without a password prompt. Configure a nonstandard port in
   your SSH alias. To select an existing agent key, use `--identity` with
   the corresponding local public `.pub` file. Keep private keys private.
+- **Connection closed** — A known host can still close the connection
+  before the reader starts. Check the existing connection with the owner.
+  A dashboard can work even if SSH is unavailable. For an offline fallback,
+  use the [local input guide](inputs.md) with a trusted export. Keep the
+  original counts separate if your CSV only covers retained clips. Never
+  reconstruct detection rows by repeating aggregate totals.
 - **No detections** — Check the year, timezone, source and actual archive
   coverage. A failed import cannot establish that a station was quiet.
 - **Database or permissions** — Check the path and read access for the
