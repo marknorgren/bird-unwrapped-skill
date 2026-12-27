@@ -1,0 +1,4 @@
+interface:
+  display_name: "Bird Wrapped"
+  short_description: "Make a BirdNET recap from your Raspberry Pi or CSV"
+  default_prompt: "Use $bird-wrapped to make a private offline birding recap from my Raspberry Pi or CSV. Check the source and year, then prepare any requested clips for listening before sharing."

@@ -13,7 +13,7 @@ from html import escape
 
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[1]
-SPEC = importlib.util.spec_from_file_location('fieldbook', ROOT / 'bird-unwrapped/scripts/fieldbook.py')
+SPEC = importlib.util.spec_from_file_location('fieldbook', ROOT / 'bird-wrapped/scripts/fieldbook.py')
 fieldbook = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(fieldbook)
 EDITIONS = (
@@ -32,12 +32,12 @@ def rendered_book(folder):
 def package_skill(path):
     """Create a deterministic code-only archive from the reviewed file manifest."""
     manifest = json.loads((ROOT / 'tests/skill-sha256.json').read_text(encoding='utf-8'))
-    source = ROOT / 'bird-unwrapped'
-    entries = {'bird-unwrapped/LICENSE': (ROOT / 'LICENSE').read_bytes()}
+    source = ROOT / 'bird-wrapped'
+    entries = {'bird-wrapped/LICENSE': (ROOT / 'LICENSE').read_bytes()}
     for name, checksum in manifest.items():
         entry = Path(name)
         file = ROOT / entry
-        if (entry.parts[:1] != ('bird-unwrapped',) or '..' in entry.parts or
+        if (entry.parts[:1] != ('bird-wrapped',) or '..' in entry.parts or
                 not file.resolve().is_relative_to(source) or file.is_symlink() or
                 entry.as_posix() != name or '\\' in name or name in entries):
             raise ValueError('Invalid source path in the skill manifest.')
@@ -92,7 +92,7 @@ def landing(books, download=''):
 <span>Play sample</span></button>
 <a class="go" href="{slug}/index.html" aria-label="Open recap · {title}">Open recap <span aria-hidden="true">→</span></a>
 </div></div></article>""")
-    player = (ROOT / 'bird-unwrapped/scripts/player.html').read_text(encoding='utf-8')
+    player = (ROOT / 'bird-wrapped/scripts/player.html').read_text(encoding='utf-8')
     logo = player.partition('class="brand">')[2].partition('</svg>')[0] + '</svg>'
     page = shell('home.html', CARDS='\n'.join(cards), CREDITS='\n'.join(credits),
                  LOGO=logo, DOWNLOAD=download)
@@ -142,8 +142,8 @@ def build(source, output, with_skill=False):
                 books[slug] = book
         download = ''
         if with_skill:
-            package_skill(stage / 'bird-unwrapped.zip')
-            download = ' · <a href="bird-unwrapped.zip" download>Download the skill (ZIP)</a>'
+            package_skill(stage / 'bird-wrapped.zip')
+            download = ' · <a href="bird-wrapped.zip" download>Download the skill (ZIP)</a>'
         (stage / 'index.html').write_text(landing(books, download), encoding='utf-8')
         (stage / 'guide.html').write_text(guide(download), encoding='utf-8')
         for name in ('LICENSE', 'MEDIA-RIGHTS.md'):

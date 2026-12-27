@@ -34,10 +34,26 @@ def file_hashes(folder):
 
 
 class OfflineRelease(unittest.TestCase):
+    def test_skill_name_matches_the_download_and_agent_prompt(self):
+        name = 'bird-wrapped'
+        folder = ROOT / name
+        self.assertTrue((folder / 'SKILL.md').is_file(), name)
+        self.assertIn(f'name: {name}', (folder / 'SKILL.md').read_text().splitlines())
+        self.assertIn(f'${name} ', (folder / 'agents/openai.yaml').read_text())
+        readme = (ROOT / 'README.md').read_text()
+        self.assertIn(f'${name} ', readme)
+        self.assertIn(f'/{name}.zip)', readme)
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp) / 'site'
+            builder.build(ROOT / 'demo', output, with_skill=True)
+            self.assertEqual([p.name for p in output.glob('*.zip')], [f'{name}.zip'])
+            for page in ('index.html', 'guide.html'):
+                self.assertIn(f'href="{name}.zip"', (output / page).read_text())
+
     def test_portable_skill_is_unchanged(self):
         expected = json.loads((ROOT / 'tests/skill-sha256.json').read_text())
         actual = {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest()
-                  for p in (ROOT / 'bird-unwrapped').rglob('*') if p.is_file() and '__pycache__' not in p.parts}
+                  for p in (ROOT / 'bird-wrapped').rglob('*') if p.is_file() and '__pycache__' not in p.parts}
         self.assertEqual(expected, actual)
 
     def test_invented_first_build_and_occupied_output(self):
@@ -127,7 +143,7 @@ class OfflineRelease(unittest.TestCase):
         self.assertIn('Upper Midwest', page)
         self.assertNotIn('1 reference portraits', page)
         self.assertNotIn('autoplay', page.lower())
-        self.assertIn('https://github.com/marknorgren/bird-unwrapped-skill', page)
+        self.assertIn('https://github.com/marknorgren/bird-wrapped-skill', page)
         self.assertIn('guide.html#rights', page)
         for slug, *_ in builder.EDITIONS:
             book = builder.rendered_book(root / slug)
@@ -145,9 +161,9 @@ class OfflineRelease(unittest.TestCase):
     def test_packaged_skill_contains_only_source_and_license(self):
         import zipfile
         expected = json.loads((ROOT / 'tests/skill-sha256.json').read_text())
-        expected['bird-unwrapped/LICENSE'] = hashlib.sha256((ROOT / 'LICENSE').read_bytes()).hexdigest()
+        expected['bird-wrapped/LICENSE'] = hashlib.sha256((ROOT / 'LICENSE').read_bytes()).hexdigest()
         with tempfile.TemporaryDirectory() as tmp:
-            path = Path(tmp) / 'bird-unwrapped.zip'
+            path = Path(tmp) / 'bird-wrapped.zip'
             builder.package_skill(path)
             with zipfile.ZipFile(path) as z:
                 self.assertEqual(len(z.infolist()), len(expected))

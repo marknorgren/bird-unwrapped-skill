@@ -1,5 +1,5 @@
 ---
-name: bird-unwrapped
+name: bird-wrapped
 description: Make a private interactive BirdNET recap from an authorized Raspberry Pi over SSH or a local detection CSV. Use for BirdNET-Pi, AvianVisitors or BirdNET-Go years in review, listening guides, dawn choruses, lakeside calls and offline bird journals.
 ---
 

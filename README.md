@@ -8,9 +8,9 @@ species turned up most often. You choose which recordings to copy and share.
 | What you want to do | Where to start | What you need |
 | --- | --- | --- |
 | Listen now | [Play the Upper Midwest demo](https://here.mrkd.co/s/bird-unwrapped-upper-midwest/) | A browser |
-| Listen offline or try the example | [Download the full project ZIP](https://github.com/marknorgren/bird-unwrapped-skill/archive/refs/heads/main.zip) | Browser for playback, Python 3.11+ for the example |
+| Listen offline or try the example | [Download the full project ZIP](https://github.com/marknorgren/bird-wrapped-skill/archive/refs/heads/main.zip) | Browser for playback, Python 3.11+ for the example |
 | Read a Raspberry Pi | [Connect over SSH](#make-a-recap-from-your-pi) | Either ZIP, SSH access and Python 3.11+ on both computers |
-| Use the skill with your own data | [Download the skill only](https://here.mrkd.co/s/bird-unwrapped-upper-midwest/bird-unwrapped.zip) | Python 3.11+, plus FFmpeg for media |
+| Use the skill with your own data | [Download the skill only](https://here.mrkd.co/s/bird-unwrapped-upper-midwest/bird-wrapped.zip) | Python 3.11+, plus FFmpeg for media |
 
 The full project includes the skill, demo, example CSV and build tools.
 The **skill-only ZIP** contains just the skill and its license.
@@ -51,13 +51,13 @@ adding their counts together could count one call twice.
 ## Make a recap from your Pi
 
 Use a Pi you can already reach over SSH without a password prompt. In the
-full project or the skill-only ZIP, open the `bird-unwrapped/` folder
+full project or the skill-only ZIP, open the `bird-wrapped/` folder
 containing `SKILL.md`.
 Replace `gardenpi` with your SSH alias or `user@host` and change the year.
 
-**With an agent**, point it at [the skill](bird-unwrapped/SKILL.md) and try this prompt.
+**With an agent**, point it at [the skill](bird-wrapped/SKILL.md) and try this prompt.
 
-> Use $bird-unwrapped to make my 2026 recap from gardenpi over SSH.
+> Use $bird-wrapped to make my 2026 recap from gardenpi over SSH.
 > Read detections only. Build a private offline site and show me which
 > species turned up most often.
 
@@ -83,25 +83,25 @@ Listen for full phrases and check local times before keeping night calls.
 python3 scripts/from_pi.py gardenpi 2026 ~/BirdRecaps/loons-2026 --clip-species "Common Loon" --clips-per-species 24 --theme night
 ```
 
-The [Raspberry Pi guide](bird-unwrapped/references/raspberry-pi.md) covers
+The [Raspberry Pi guide](bird-wrapped/references/raspberry-pi.md) covers
 SSH access, custom paths, timezones, clip review and building a mix.
 If all you have is a CSV, follow [the local workflow](#use-your-own-recordings).
 
 ## Listen from first light to nightfall
 
-**Who sang first?** The [sunrise chart](bird-unwrapped/references/inputs.md#who-sang-first)
+**Who sang first?** The [sunrise chart](bird-wrapped/references/inputs.md#who-sang-first)
 lets you switch between the first bird detected, the most mornings and the
 most grouped calls. Play a reviewed example beside each result, where
 available. Supply a private sunrise calendar or estimate one offline from
 a nearby town. The chart needs no location in the exported page.
 
 **Five minutes by the water.** Choose a night queue of Common Loons and
-supply a reviewed quiet WAV from the same microphone. The [mixer](bird-unwrapped/references/inputs.md#arrange-the-loop)
+supply a reviewed quiet WAV from the same microphone. The [mixer](bird-wrapped/references/inputs.md#arrange-the-loop)
 spaces the calls across the track and checks the background for steady
 noise before adding the birds. A dawn mix gathers pace in the middle.
 The online sampler stays short and uses only its six reviewed examples.
 
-When the year ends, [compare a fresh export](bird-unwrapped/references/year-end.md)
+When the year ends, [compare a fresh export](bird-wrapped/references/year-end.md)
 before replacing the edition. Keep the earlier copy until the new counts,
 audio and privacy checks pass.
 
@@ -135,21 +135,26 @@ names in the example. Use local dates and times and confidence values from
 
 ### With an agent
 
-Point your agent to the extracted [skill instructions](bird-unwrapped/SKILL.md).
-To use it by name, copy the whole `bird-unwrapped/` folder into the skills
+Point your agent to the extracted [skill instructions](bird-wrapped/SKILL.md).
+To use it by name, copy the whole `bird-wrapped/` folder into the skills
 directory your agent uses. Check that `SKILL.md`, `scripts/` and `references/`
-sit together directly inside `bird-unwrapped/`.
+sit together directly inside `bird-wrapped/`.
+
+If you already use an earlier version, save any local edits before switching
+to the new folder. Use `$bird-wrapped` in saved prompts and update any scripts
+that point to the previous folder. Your recordings and exports can stay where
+they are.
 
 Try this with your own filenames and year.
 
-> Use $bird-unwrapped to make a 2026 recap from detections.csv and the
+> Use $bird-wrapped to make a 2026 recap from detections.csv and the
 > recordings in takes/. Prepare a listening queue for me to review before
 > assembling the mix. Keep the files private.
 
 ### In a terminal
 
-Run the [input guide](bird-unwrapped/references/inputs.md) commands from
-**`bird-unwrapped/`**, beside `SKILL.md`. Use paths to your private files.
+Run the [input guide](bird-wrapped/references/inputs.md) commands from
+**`bird-wrapped/`**, beside `SKILL.md`. Use paths to your private files.
 For a silent recap, the first two commands are enough. For audio, continue
 with the listening queue.
 
@@ -185,7 +190,7 @@ use `--with-skill` and a new output folder.
 One recorder’s least frequent labels may be common in the region. A BirdNET
 score estimates confidence. Listen before drawing conclusions.
 
-Follow the [privacy checklist](bird-unwrapped/references/privacy.md) before
+Follow the [privacy checklist](bird-wrapped/references/privacy.md) before
 sharing. Keep raw files, exact places and times, and review sheets private.
 Listen for speech and identifying sounds. A scan cannot establish consent.
 Building a recap never uploads it.
