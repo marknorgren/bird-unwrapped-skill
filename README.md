@@ -87,6 +87,24 @@ The [Raspberry Pi guide](bird-unwrapped/references/raspberry-pi.md) covers
 SSH access, custom paths, timezones, clip review and building a mix.
 If all you have is a CSV, follow [the local workflow](#use-your-own-recordings).
 
+## Listen from first light to nightfall
+
+**Who sang first?** The [sunrise chart](bird-unwrapped/references/inputs.md#who-sang-first)
+lets you switch between the first bird detected, the most mornings and the
+most grouped calls. Play a reviewed example beside each result, where
+available. Supply a private sunrise calendar or estimate one offline from
+a nearby town. The chart needs no location in the exported page.
+
+**Five minutes by the water.** Choose a night queue of Common Loons and
+supply a reviewed quiet WAV from the same microphone. The [mixer](bird-unwrapped/references/inputs.md#arrange-the-loop)
+spaces the calls across the track and checks the background for steady
+noise before adding the birds. A dawn mix gathers pace in the middle.
+The online sampler stays short and uses only its six reviewed examples.
+
+When the year ends, [compare a fresh export](bird-unwrapped/references/year-end.md)
+before replacing the edition. Keep the earlier copy until the new counts,
+audio and privacy checks pass.
+
 ## Build your first recap
 
 Open a terminal in the extracted **project folder** containing `README.md`,

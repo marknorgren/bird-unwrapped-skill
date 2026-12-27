@@ -98,15 +98,21 @@ python3 scripts/from_pi.py gardenpi 2026 ~/BirdRecaps/loons-2026 --clip-species 
 Use the exact common or scientific name, such as `Gavia immer`. Case does
 not matter. The Pi reads recordings only for that label. All species still
 count in the recap. A misspelling leaves the queue empty. The focused
-queue offers one candidate per recording date before second choices,
-with higher confidence first in each round. Missing files can leave gaps.
-Check the local date and time shown when listening and skip repeated audio
-from overlapping files. `--theme night` changes the presentation. It includes
-daytime recordings too. The same applies to `--theme dawn`.
+queue favors different dates and higher confidence within each pass.
+The night theme prioritizes 8 pm to before 6 am, and dawn prioritizes
+3 am to before 10 am, on the station clock. Other hours can fill unused
+spots. Check the time shown when listening and skip overlapping audio.
+The copy limit and expired files can leave gaps.
+
+For **Who sang first?**, prepare a [private sunrise calendar](inputs.md#who-sang-first)
+on your computer. Add `--sunrises ~/BirdRecaps/sunrises.csv` to the
+`--theme dawn` import and again at assembly. Supply it for a second
+review pass too. The station receives only the theme preference. All
+sunrise comparisons happen locally after import.
 
 The silent site is available immediately after import. The `takes/` folder
 and `candidates.json` are private. Candidates are ranked by detector
-confidence, which cannot tell you how clear a song sounds. The reader tries
+confidence and the chosen time preference. Listen to judge clarity. The reader tries
 other files when earlier files have expired. A blank `File_Name` in
 `detections.csv` means no take was copied for that row. The detection still
 counts.

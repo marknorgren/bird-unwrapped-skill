@@ -23,6 +23,43 @@ python3 scripts/fieldbook.py build book.json silent-site
 
 Open silent-site/index.html. It is an interactive summary without audio. Choose the audio workflow instead when recordings are available.
 
+## Who sang first?
+
+For a dawn edition, use a private UTF-8 CSV with the header `Date,Sunrise` and
+one row like `2026-05-01,06:12` per day with detections. Use the recorder's
+local date and 24-hour clock, including any daylight-saving changes.
+Use a single year. Seconds are optional.
+
+To estimate a calendar offline, run this command in a private terminal.
+Enter a nearby town's approximate latitude, longitude and IANA time zone
+when prompted. Use negative longitude west of Greenwich. Check the result
+against a known local sunrise before using it. Keep the calendar private.
+
+```sh
+python3 scripts/season.py sunrises 2026 sunrises.csv
+python3 scripts/fieldbook.py draft detections.csv 2026 dawn.json --theme dawn --sunrises sunrises.csv
+python3 scripts/fieldbook.py build dawn.json dawn-preview
+```
+
+The estimate uses [NOAA's solar equations](https://gml.noaa.gov/grad/solcalc/solareqns.PDF)
+and the computer's time zone database. A hill, clouds or a nearby town's
+position can change when you actually see the sun. Use an existing local
+CSV if zone data is unavailable. Skip the chart when the window crosses
+midnight or sunrise does not occur.
+
+The chart includes detections from 45 minutes before to 90 minutes after
+local sunrise, including both endpoints. All labels tied at the first
+second get credit. Each label counts once per morning in the second
+view. The third starts a new event when at least 60 seconds have passed
+since the start of the previous event for that label. The totals for the
+whole year still include every detection.
+
+For audio, append `--sunrises sunrises.csv` to **every** dawn import or
+draft, review and assembly command. The interactive `choose` step uses
+the review sheet. Changing the calendar requires a fresh review. A chart
+row plays the first reviewed direct example in that window. A missing
+sample is marked **No dawn clip**. With no calendar the chart stays hidden.
+
 ## Review calls
 
 ```sh
@@ -30,7 +67,7 @@ python3 scripts/recordings.py review detections.csv takes 2026 candidates.json -
 python3 scripts/recordings.py choose candidates.json takes review.json
 ```
 
-Replace dawn with night for a lake or evening edition, or field for other material. A theme changes the presentation. Check the local timestamp during listening to select dawn or nighttime recordings.
+Replace dawn with night for a lake or evening edition, or field for other material. Dawn review prioritizes the sunrise window when a calendar is supplied. Night review prioritizes 8 pm to before 6 am. Check the local timestamp during listening.
 
 The private sheet normally lists up to five decodable direct takes per label, ranked by detector score. To focus on one bird, append `--clip-species "Common Loon"` to the review command. Use a full common or scientific name. This queues up to 500 primary recordings for that label, showing different dates before repeated dates. The optional background search still checks the available recordings. Skip overlapping repetitions of the same call.
 
@@ -66,10 +103,31 @@ For hand editing instead, copy only reviewed candidate objects from the backgrou
 
 ### Arrange the loop
 
-In review.json, sequence optionally lists zero-based indexes of reviewed primary cuts, in desired playback order. Excluded items do not take an index. Without sequence all reviewed primary clips play in sheet order. The first five selected calls are featured. For a large collection, keep a shorter selection in sequence (for example, `[0, 3, 6]`) and leave all other clips in the directory. The mixer fades and levels each excerpt, leaving an even rest between calls including across the seam. Space depends on the number of cuts and duration. Use 10–600 seconds and leave at least one second of free space.
+A reviewed `--ambience` WAV makes a five-minute dawn or night mix by
+default. Choose a different length with `--seconds` from 10 to 600.
+Allow at least one second free after the excerpts. Every mix splits
+a quiet interval across the loop boundary.
+
+| Edition | Automatic selection from approved direct cuts |
+| --- | --- |
+| Dawn | Up to 45 cuts, favoring different labels and ordered relative to sunrise. Without a calendar it uses 3 am to before 10 am by local clock. The pace rises and falls. |
+| Night | Up to 11 cuts from 8 pm to before 6 am. After midnight belongs to the previous evening. Different nights come first. A five-minute loop leaves at least 15 seconds of space per call, including across the seam. |
+| Field | All primary cuts in sheet order with even rests. Supply an explicit duration. |
+
+For a loon-only night, focus the review on Common Loon. The automatic
+dawn and night plans skip identical recordings. Check different edits
+of the same exchange yourself. The mixer leaves every other approved
+sample in the directory. It stops if no eligible phrase fits. Shorten the
+selection or change the length, then use a new output folder.
+
+To choose a different order or time window, add `"sequence": [0, 3, 6]`
+inside review.json, replacing the example with your zero-based indexes
+among approved primary cuts. This overrides the automatic selection.
+Check times and spacing yourself. Keep 1–100 calls and avoid repeats.
+The first five selected calls are featured.
 
 ```sh
-python3 scripts/recordings.py assemble detections.csv takes review.json selected --seconds 300 --ambience bed.wav
+python3 scripts/recordings.py assemble detections.csv takes review.json selected --ambience bed.wav
 ```
 
 Use only a fully reviewed, same-station WAV bed covering the entire duration. Choose quiet sections free of foreground birds. The mixer samples half-second windows across the background, checks a recurring ring around 367 Hz and looks for several persistent harmonics about 60 Hz apart. It uses the local FFmpeg firequalizer filter only when it finds the corresponding pattern. No extra Python package is needed. The background remains aligned with the calls.

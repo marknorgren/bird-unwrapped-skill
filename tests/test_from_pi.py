@@ -137,6 +137,35 @@ class FromPi(unittest.TestCase):
         with (self.out / 'detections.csv').open(newline='') as f:
             return list(csv.DictReader(f))
 
+    def test_private_sunrises_chart_and_time_preference_keep_all_counts(self):
+        self.pi(('road.wav', 'dawn.wav', 'night.wav'))
+        with sqlite3.connect(self.db) as db:
+            db.execute("UPDATE detections SET Time='13:20:00' WHERE File_Name='road.wav'")
+            db.execute("UPDATE detections SET Time='06:23:41' WHERE File_Name='dawn.wav'")
+            db.execute("UPDATE detections SET Time='21:02:15' WHERE File_Name='night.wav'")
+        for name in ('road.wav', 'dawn.wav', 'night.wav'):
+            audio(self.by_date / name)
+        sun = self.base / 'personal-calendar.csv'
+        sun.write_text('Date,Sunrise\n2026-03-04,06:03:37\n')
+        self.invoke('--theme', 'dawn', '--sunrises', str(sun), '--clips-per-species', '1')
+        site = (self.out / 'site/index.html').read_text()
+        self.assertIn('"mornings":1', site)
+        self.assertIn('"count":3', site)
+        self.assertNotIn('06:03:37', site)
+        self.assertNotIn(sun.name, (self.base / 'args.json').read_text() + site)
+        primary = json.loads((self.out / 'candidates.json').read_text())['primary']
+        self.assertEqual([r['at'] for r in primary], ['2026-03-04 06:23:41'])
+        night = self.base / 'night'
+        self.invoke('--theme', 'night', '--clips-per-species', '1', dest=night)
+        primary = json.loads((night / 'candidates.json').read_text())['primary']
+        self.assertEqual([r['at'] for r in primary], ['2026-03-04 21:02:15'])
+
+    def test_bad_calendar_stops_before_ssh(self):
+        sun = self.base / 'wrong.csv'
+        sun.write_text("Date,Sunrise\n2026-03-04,wrong\n")
+        self.invoke('--theme', 'dawn', '--sunrises', str(sun), ok=False)
+        self.assertFalse((self.base / 'args.json').exists())
+
     def test_focus_keeps_full_counts_and_more_than_five_requested_recordings(self):
         names = [f'call-{i}.wav' for i in range(8)]
         self.pi(names)
