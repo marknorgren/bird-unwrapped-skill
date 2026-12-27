@@ -30,7 +30,13 @@ python3 scripts/recordings.py review detections.csv takes 2026 candidates.json -
 python3 scripts/recordings.py choose candidates.json takes review.json
 ```
 
-Replace dawn with night for a lake or evening edition, or field for other material. The sheet is private. It lists up to five decodable direct takes per label, ranked by detector score. Check missing and skipped rows. Listen to complete takes. In the terminal press P then Enter to play the current cut with local ffplay, T to change its boundaries and K to keep it. Enter alone skips it. Use a comfortable volume. If ffplay is unavailable, use your own player. Listen again after each trim, describe the sound and confirm only the cuts you checked. The new review.json contains your selections. The original sheet remains untouched.
+Replace dawn with night for a lake or evening edition, or field for other material. A theme changes the presentation. Check the local timestamp during listening to select dawn or nighttime recordings.
+
+The private sheet normally lists up to five decodable direct takes per label, ranked by detector score. To focus on one bird, append `--clip-species "Common Loon"` to the review command. Use a full common or scientific name. This queues up to 500 primary recordings for that label, showing different dates before repeated dates. The optional background search still checks the available recordings. Skip overlapping repetitions of the same call.
+
+Keep the whole detection CSV for the annual totals. A CSV made from surviving audio alone describes that subset. Label it accordingly.
+
+Check missing and skipped rows. Listen to complete takes. In the terminal press P then Enter to play the current cut with local ffplay, T to change its boundaries and K to keep it. Enter alone skips it. Use a comfortable volume. If ffplay is unavailable, use your own player. Listen again after each trim, describe the sound and confirm only the cuts you checked. The new review.json contains your selections. The original sheet remains untouched.
 
 Alternatively, make a copy of candidates.json called review.json. For each keeper, set reviewed to true, choose start and end in seconds and add a short sound description in text. Describe the audible pitch, rhythm, overlaps and silences. Do not include identifiers. A cut must last at least a quarter second. Retain all source fields. Put the best take first for each species.
 

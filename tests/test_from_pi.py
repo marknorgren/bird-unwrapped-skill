@@ -22,6 +22,18 @@ fixture = Path(__file__).resolve().parent.parent
 (fixture / 'args.json').write_text(json.dumps(sys.argv[1:]))
 os.environ['HOME'] = str(fixture / 'station')
 os.environ['TZ'] = 'UTC'
+if os.environ.get('FAKE_SSH') == 'noisy':
+    print('Host key verification failed ' + 'private remote message' * 10000, file=sys.stderr)
+    sys.exit(255)
+if os.environ.get('FAKE_SSH') == 'unexpected':
+    print('["source","pi"]')
+    print('["row","2026-03-04","05:23:41","Turdus migratorius","American Robin",0.92]')
+    print('["clip",1,"wav","YQ=="]')
+    print('["done",1,0]')
+    sys.exit(0)
+if os.environ.get('FAKE_SSH') == 'diagnostic':
+    print(os.environ['MESSAGE'], file=sys.stderr)
+    sys.exit(255)
 if os.environ.get('FAKE_SSH') == 'fail':
     print('private remote message', file=sys.stderr)
     sys.exit(255)
@@ -124,6 +136,97 @@ class FromPi(unittest.TestCase):
     def rows(self):
         with (self.out / 'detections.csv').open(newline='') as f:
             return list(csv.DictReader(f))
+
+    def test_focus_keeps_full_counts_and_more_than_five_requested_recordings(self):
+        names = [f'call-{i}.wav' for i in range(8)]
+        self.pi(names)
+        for name in names:
+            audio(self.by_date / name)
+        with sqlite3.connect(self.db) as db:
+            db.execute("INSERT INTO detections VALUES ('2026-03-04','13:05:01','Gavia immer',"
+                       "'Common Loon',.99,'other.wav',NULL,NULL,NULL)")
+        audio(self.by_date.parent / 'Common_Loon/other.wav')
+        self.invoke('--theme', 'night', '--clip-species', ' american ROBIN ', '--clips-per-species', '7')
+        self.assertEqual(len(self.rows()), 9)
+        self.assertEqual(len(list((self.out / 'takes').iterdir())), 7)
+        self.assertEqual([r['File_Name'] for r in self.rows() if r['Com_Name'] == 'Common Loon'], [''])
+        sheet = json.loads((self.out / 'candidates.json').read_text())
+        self.assertEqual(len(sheet['primary']), 7)
+        self.assertTrue(all(r['bird'] == 'American Robin' and r['reviewed'] is False for r in sheet['primary']))
+        self.assertIn('Common Loon', (self.out / 'site/index.html').read_text())
+        self.assertNotIn('ROBIN', (self.base / 'args.json').read_text())
+
+    def test_focus_offers_a_different_date_before_a_nearby_repeat(self):
+        self.pi(['a.wav', 'b.wav'])
+        for name in ['a.wav', 'b.wav']:
+            audio(self.by_date / name)
+        with sqlite3.connect(self.db) as db:
+            db.execute("INSERT INTO detections VALUES ('2026-08-11','21:05:01','Turdus migratorius',"
+                       "'American Robin',.84,'late.wav',NULL,NULL,NULL)")
+        audio(self.by_date.parents[1] / '2026-08-11/American_Robin/late.wav')
+        self.invoke('--clip-species', 'American Robin', '--clips-per-species', '2')
+        self.assertEqual([r['Date'] for r in self.rows() if r['File_Name']], ['2026-03-04', '2026-08-11'])
+        self.assertEqual(len(self.rows()), 3)
+        sheet = json.loads((self.out / 'candidates.json').read_text())
+        self.assertEqual([r['at'] for r in sheet['primary']], ['2026-03-04 05:23:41', '2026-08-11 21:05:01'])
+        self.assertNotIn('21:05:01', (self.out / 'site/index.html').read_text())
+
+    def test_go_focus_uses_scientific_name_when_common_name_absent(self):
+        self.go_db()
+        audio(self.go / 'clips/2026/12/call.wav')
+        self.invoke('--source', 'go', '--timezone', 'America/Chicago', '--clip-species', 'gavia IMMER',
+                    '--clips-per-species', '12')
+        self.assertEqual(len(list((self.out / 'takes').iterdir())), 1)
+
+    def test_local_export_supports_a_deeper_queue_without_dropping_other_birds(self):
+        files = [f'take-{i}.wav' for i in range(7)]
+        self.pi(files)
+        for name in files:
+            audio(self.by_date / name)
+        self.invoke('--clip-species', 'Turdus migratorius', '--clips-per-species', '7')
+        cli = IMPORT.with_name('recordings.py')
+        for label, size in [(None, 5), ('American Robin', 7), ('Turdus migratorius', 7), ('Robin', 0)]:
+            path = self.out / f'sheet-{label}.json'
+            result = subprocess.run([sys.executable, '-B', str(cli), 'review', str(self.out / 'detections.csv'),
+                                     str(self.out / 'takes'), '2026', str(path),
+                                     *(['--clip-species', label] if label else [])],
+                                    cwd=self.base, capture_output=True, text=True, timeout=20)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(len(json.loads(path.read_text())['primary']), size)
+
+    def test_ssh_diagnostics_drain_long_messages_without_logging_them(self):
+        self.env['FAKE_SSH'] = 'noisy'
+        self.assertIn('host key', self.invoke(ok=False).stderr)
+
+    def test_unrequested_audio_stops_the_transfer(self):
+        self.env['FAKE_SSH'] = 'unexpected'
+        self.assertIn('unexpected station response',
+                      self.invoke('--clip-species', 'Gavia immer', '--clips-per-species', '2', ok=False).stderr)
+
+    def test_focus_does_not_fall_back_to_substrings_or_other_species(self):
+        self.pi()
+        audio(self.by_date / 'dawn.wav')
+        result = self.invoke('--clip-species', 'Robin', '--clips-per-species', '3')
+        self.assertIn('No matching species', result.stdout)
+        self.assertEqual(len(self.rows()), 1)
+        self.assertEqual(list((self.out / 'takes').iterdir()), [])
+
+    def test_focus_requires_an_explicit_bounded_audio_request(self):
+        for name, count in [('   ', '1'), ('Bird\nName', '1'), ('Turdus migratorius', '0'),
+                            ('Gavia immer', '-1'), ('Common Loon', '501')]:
+            self.invoke('--clip-species', name, '--clips-per-species', count, ok=False)
+        self.assertFalse((self.base / 'args.json').exists())
+
+    def test_ssh_diagnostics_are_specific_and_redacted(self):
+        for diagnostic, expected in [('Connection closed by', 'closed'), ('Permission denied', 'login'),
+                                     ('Host key verification failed', 'host key'),
+                                     ('Connection timed out', 'reach'), ('No route to host', 'reach'),
+                                     ('Could not resolve hostname', 'resolve'), ('python3: not found', 'Python')]:
+            with self.subTest(mode=diagnostic):
+                self.env['FAKE_SSH'] = 'diagnostic'
+                self.env['MESSAGE'] = diagnostic + ' private remote message'
+                self.assertIn(expected, self.invoke(ok=False).stderr)
+                self.assertFalse(any(self.base.rglob('detections.csv')))
 
     def test_pi_to_private_site_uses_one_source_and_no_audio_by_default(self):
         self.pi()
