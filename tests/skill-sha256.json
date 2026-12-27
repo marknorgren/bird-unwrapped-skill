@@ -1,6 +1,6 @@
 {
-  "bird-unwrapped/SKILL.md": "0112d4b5c90902303dc6d83838fa56152b00c7bf8790e26d64243a1bcfe7b9f4",
-  "bird-unwrapped/agents/openai.yaml": "5dfbb8787d38a5a9264451a412973e061cbce5edef742758eb7fdfce618eeef6",
+  "bird-unwrapped/SKILL.md": "c82d34955a1b03b89620943059ac1c714218758a4471467bd72be5eccf4b626c",
+  "bird-unwrapped/agents/openai.yaml": "fd13ad38eba2316468ac36174fbf12d8f70ddd0718a11c3e47f488b6bf381d56",
   "bird-unwrapped/references/inputs.md": "78377bb5d8b691be0e448a39246848c429ba917075b92b01f399b8a72ef6c304",
   "bird-unwrapped/references/privacy.md": "d0c958303f4592742b75ed094db047d4bb91ed123b2da406c08e11f8c5868ca2",
   "bird-unwrapped/references/raspberry-pi.md": "1e977fc9c85dacc4c3b9b18d0c40de0e6b1e23bfe68dd16d70ce7e1a52135699",
@@ -9,7 +9,7 @@
   "bird-unwrapped/scripts/from_pi.py": "93f20e88f33e92963fb1d0229943f69242a40d34c06997976b5e88212e3d70ac",
   "bird-unwrapped/scripts/pi_reader.py": "01c9bef955c6b5dc7ba19cf46981d2c55fca314cb13eb1de1ed8bd6313ce4cc7",
   "bird-unwrapped/scripts/player.css": "d903ff9f4b7bfe060b25e8db1bb1fa700ec6d6e47370f149831d3eb21cf5a05c",
-  "bird-unwrapped/scripts/player.html": "d166a4e0b98113d32c7474ce5067c95c8b603e30b86a816d421346b16577e20c",
+  "bird-unwrapped/scripts/player.html": "d0b6bcc64aa8e24b49fdbf0865d24c4b768f60fe6afc056fa654f7cb41df1bae",
   "bird-unwrapped/scripts/player.js": "3303449ce81b7ea64a049ebfa535f269762a0f9aeeeac1f024db098ee82ed3c5",
   "bird-unwrapped/scripts/recordings.py": "102a8b698d770ca69fc0451fa1720cb4a1d750952697486a040f1be5839c7de6"
 }

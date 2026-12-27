@@ -3,7 +3,7 @@ name: bird-unwrapped
 description: Make a private interactive BirdNET recap from an authorized Raspberry Pi over SSH or a local detection CSV. Use for BirdNET-Pi, AvianVisitors or BirdNET-Go years in review, listening guides, dawn choruses, lakeside calls and offline bird journals.
 ---
 
-# Bird Unwrapped
+# Bird Wrapped
 
 Make one offline HTML site per recorder and year. Keep the export local unless the user separately asks for publication. This folder includes the renderer, player and review tools. Run them from the skill directory with Python 3.11 or newer. Audio and photos also require local FFmpeg. For an authorized Pi import, use an existing trusted OpenSSH login. Local CSVs and playback work offline.
 
