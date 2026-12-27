@@ -162,6 +162,7 @@ icon(by("stop"),"stop");
 by("stop").onclick=()=>stopClip(true);
 
 function cueSample(cue){
+    if(cue.clip!==undefined) return cue.clip;
     // A species can sing more than once. Use the excerpt described by this cue.
     return takes.get(cue.bird)?.find(i=>{
         const clip=clips[i];
@@ -505,3 +506,52 @@ document.addEventListener("focusin",e=>{
 });
 by("photoName").setAttribute("aria-live","polite");
 gallery();
+
+function showSunrise({mornings, rows}){
+    by("sunrise").hidden=false;
+    by("sunriseLink").hidden=false;
+    set("dawnTotal","First light · "+plural(mornings,"morning"));
+    if(!mornings){
+        set("storyLine","No detections fell in the sunrise window. Birds may still have been calling.");
+        by("dawnTabs").hidden=true;
+        by("sunrise").querySelector(".aside").hidden=true;
+        by("sunrise").querySelector(".dawnChart").hidden=true;
+        return;
+    }
+    const metrics=[
+        ["first","First detection of the morning","morning"],
+        ["days","Mornings with a detection","morning"],
+        ["events","Grouped events around sunrise","event"]
+    ];
+    const buttons=[...by("dawnTabs").children];
+    function rank(which){
+        const [field,label,unit]=metrics[which];
+        const order=rows.filter(r=>r[field]>0).sort((a,b)=>b[field]-a[field]||a.bird.localeCompare(b.bird));
+        const leader=order[0], ties=order.filter(r=>r[field]===leader[field]).length;
+        const lead=ties>1?plural(ties,"label")+" tied for first":leader.bird+" led";
+        const value=plural(leader[field],unit);
+        const phrase=field==="first"?" as the first detection on ":" with ";
+        set("storyLine",lead+phrase+value+". "+(field==="events"?"A single bird can trigger several events.":
+            field==="first"?"Others may have called before the recorder picked them up.":"Each morning counts once per bird label."));
+        set("measure",label);
+        buttons.forEach((b,i)=>b.setAttribute("aria-pressed",String(i===which)));
+        const host=by("morningLeaders");
+        for(const b of host.querySelectorAll("button")) controls.delete(b);
+        host.replaceChildren();
+        for(const row of order.slice(0,5)){
+            const li=el(host,"li","","morningRow");
+            const info=el(li,"div","","morningName");
+            el(info,"strong",row.bird);
+            const rail=el(info,"span","","morningRail");
+            rail.setAttribute("aria-hidden","true");
+            el(rail,"span","","morningBar").style.width=(100*row[field]/leader[field])+"%";
+            const count=el(li,"span",fmt(row[field]),"morningValue");
+            el(count,"span"," "+unit+(row[field]===1?"":"s"),"sr");
+            if(row.clip===undefined) el(li,"span","No dawn clip","hint");
+            else sampleButton(el(li,"button"),row.clip);
+        }
+    }
+    buttons.forEach((b,i)=>b.onclick=()=>rank(i));
+    rank(0);
+}
+if(book.dawn) showSunrise(book.dawn);

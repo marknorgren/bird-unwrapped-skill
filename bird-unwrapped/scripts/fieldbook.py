@@ -56,8 +56,85 @@ def number(x, lo, hi):
     require(type(x) in (int, float) and math.isfinite(x) and lo <= x <= hi, "Invalid numeric value")
 
 
-def read_csv(source, year, theme):
+def sunrise_table(path, year, theme):
+    """Keep the station's local day and clock off the network and out of the book."""
+    if path is None:
+        return None
+    require(theme == "dawn", "Use --theme dawn with --sunrises")
+    values = {}
+    with path.open(encoding="utf-8-sig", newline="") as stream:
+        rows = csv.reader(stream)
+        require(next(rows, None) == ["Date", "Sunrise"], "Expected Date,Sunrise in the local calendar")
+        for line, row in enumerate(rows, 2):
+            try:
+                day, clock = row
+                require(re.fullmatch(r"\d{4}-\d\d-\d\d", day)
+                        and re.fullmatch(r"\d\d:\d\d(?::\d\d)?", clock), "Invalid calendar row")
+                at = datetime.fromisoformat(day+"T"+clock)
+                # The ranking groups records by local calendar day. Never truncate its window.
+                seconds = at.hour*3600 + at.minute*60 + at.second
+                require(at.year == year and at.date() not in values
+                        and 45*60 <= seconds < 86400-90*60, "Check local sunrise")
+            except ValueError:
+                raise ValueError(f"Check sunrise calendar row {line}. Use one local sunrise per day "
+                                 "in the selected year, with the whole window on that day.") from None
+            values[at.date()] = at
+    require(values, "The sunrise calendar is empty")
+    return values
+
+
+def dawn_offset(at, table):
+    if table is None:
+        return None
+    require(at.date() in table, "Add a local sunrise for every day with detections")
+    delta = int((at-table[at.date()]).total_seconds())
+    return delta if -45*60 <= delta <= 90*60 else None
+
+
+def sunrise_counts(mornings):
+    """Count tied leaders once each. Anchor each event at its first detection."""
+    leaders = {}
+    for detections in mornings.values():
+        earliest = min(offset for offset, name in detections)
+        anchors = {}
+        for offset, name in sorted(detections):
+            row = leaders.setdefault(name, dict(bird=name, first=0, days=0, events=0))
+            if name not in anchors:
+                row["days"] += 1
+                row["first"] += int(offset == earliest)
+            if name not in anchors or offset-anchors[name] >= 60:
+                row["events"] += 1
+                anchors[name] = offset
+    return dict(mornings=len(mornings), rows=list(leaders.values()))
+
+
+def check_dawn(book):
+    require(book["theme"] == "dawn", "Sunrise counts need a dawn edition")
+    chart = book["dawn"]
+    fields(chart, "mornings rows")
+    integer(chart["mornings"], 0, book["days"])
+    require(type(chart["rows"]) is list, "Expected sunrise rows")
+    birds = {b["name"]: b for b in book["birds"]}
+    seen = set()
+    for row in chart["rows"]:
+        fields(row, "bird first days events", "clip")
+        name = row["bird"]
+        require(isinstance(name, str) and name in birds and name not in seen, "Check sunrise species")
+        seen.add(name)
+        integer(row["days"], 1, min(chart["mornings"], birds[name]["days"]))
+        integer(row["first"], 0, row["days"])
+        integer(row["events"], row["days"], birds[name]["count"])
+        if "clip" in row:
+            integer(row["clip"], 0, len(book["clips"])-1)
+            clip = book["clips"][row["clip"]]
+            require("source" not in clip and clip["bird"] == name, "Use a direct example for this bird")
+    require(sum(r["first"] for r in chart["rows"]) >= chart["mornings"], "Missing sunrise leaders")
+
+
+def read_csv(source, year, theme, sunrises=None):
     """One station, local wall clock. One row means one detection."""
+    schedule = sunrise_table(sunrises, year, theme)
+    mornings = {}
     days, birds = set(), {}
     months, periods = [0]*12, [0]*4
     with source.open(encoding="utf-8-sig", newline="") as f:
@@ -80,17 +157,23 @@ def read_csv(source, year, theme):
             bird["count"] += 1
             bird["days"].add(at.date())
             bird["score"] = max(bird["score"], math.floor(score*100+1e-9))
+            offset = dawn_offset(at, schedule)
+            if offset is not None:
+                mornings.setdefault(at.date(), []).append((offset, name))
             days.add(at.date())
             months[at.month-1] += 1
             periods[at.hour//6] += 1
     require(days, "No records for this year")
-    return dict(year=year, theme=theme, days=len(days), unit="detections", months=months,
+    book = dict(year=year, theme=theme, days=len(days), unit="detections", months=months,
                 periods=periods, birds=[dict(b, days=len(b["days"])) for b in birds.values()],
                 clips=[], mixes=[], photos=[])
+    if schedule is not None:
+        book["dawn"] = sunrise_counts(mornings)
+    return book
 
 
 def validate(book, rendered=False):
-    fields(book, "year theme days unit months periods birds clips mixes photos","description")
+    fields(book, "year theme days unit months periods birds clips mixes photos","description dawn")
     if "description" in book:
         safe(book["description"])
     integer(book["year"], 1900, 2200)
@@ -154,6 +237,8 @@ def validate(book, rendered=False):
         else:
             direct.add(clip["bird"])
     require(not direct & leads, "Remove background leads superseded by direct clips")
+    if "dawn" in book:
+        check_dawn(book)
     kinds = set()
     for mix in book["mixes"]:
         fields(mix, "kind audio seconds cues features"+(" wave" if rendered else ""))
@@ -172,11 +257,16 @@ def validate(book, rendered=False):
         require(type(mix["cues"]) is list and mix["cues"], "List the calls in playback order")
         last = 0
         for cue in mix["cues"]:
-            fields(cue,"bird month period start end text")
+            fields(cue,"bird month period start end text","clip")
             moment(cue)
             number(cue["start"],last,mix["seconds"])
             number(cue["end"],cue["start"]+.001,mix["seconds"])
             require(cue["bird"] in direct, "Every cue needs a reviewed direct example")
+            if "clip" in cue:
+                integer(cue["clip"], 0, len(book["clips"])-1)
+                example = book["clips"][cue["clip"]]
+                require("source" not in example and all(example[k] == cue[k]
+                        for k in ("bird","month","period","text")), "Cue and reviewed example differ")
             last = cue["start"]
     return book
 
@@ -412,6 +502,7 @@ def main():
     draft.add_argument("year",type=int)
     draft.add_argument("output",type=Path)
     draft.add_argument("--theme",choices=THEMES,default="field")
+    draft.add_argument("--sunrises",type=Path,help="Private Date,Sunrise CSV for a dawn chart")
     render = sub.add_parser("build",help="Render a new local site")
     render.add_argument("book",type=Path)
     render.add_argument("site",type=Path)
@@ -427,7 +518,7 @@ def main():
     args = parser.parse_args()
     try:
         if args.action=="draft":
-            data = validate(read_csv(args.csv,args.year,args.theme))
+            data = validate(read_csv(args.csv,args.year,args.theme,args.sunrises))
             with args.output.open("x",encoding="utf-8") as f:
                 json.dump(data,f,indent=2)
             print(len(data["birds"]), "species labels. Add only reviewed local media.")

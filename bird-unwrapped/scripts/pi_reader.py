@@ -154,7 +154,7 @@ def collect(options):
                 raise Stop('large')
             send('row', day, clock, sci.strip(), common.strip(), float(score))
             if limit and path and matches(target, sci, common):
-                candidates.append((count, target or sci.strip(), path, day))
+                candidates.append((count, target or sci.strip(), path, day, int(clock.split(':')[0])))
     if not count:
         raise Stop('empty')
 
@@ -164,7 +164,12 @@ def collect(options):
     budget = MAX_AUDIO
     if target:
         candidates = spread_dates(candidates, lambda item: item[3])
-    for index, sci, path, _ in candidates:
+    # Prefer approximate local hours without discarding daytime samples or sending a calendar.
+    if options.get('prefer') == 'night':
+        candidates.sort(key=lambda item: 6 <= item[4] < 20)
+    elif options.get('prefer') == 'dawn':
+        candidates.sort(key=lambda item: not 3 <= item[4] < 10)
+    for index, sci, path, _, _hour in candidates:
         if kept[sci] >= limit or path in seen or budget <= 0:
             continue
         seen.add(path)

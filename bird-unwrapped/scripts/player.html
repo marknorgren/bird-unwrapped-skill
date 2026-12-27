@@ -15,7 +15,7 @@
 <a class="skip" href="#listen">Skip to recording</a>
 <header class="mast wrap">
 <a href="#listen" class="brand"><svg aria-hidden="true" width="46" height="40" viewBox="0 0 46 40"><path fill="currentColor" d="M2 30c11-2 9-15 24-16 1-7 12-9 14-1l6 2-6 2c-4 15-21 19-30 15l-8 3 4-4z"/><circle cx="34" cy="13" r="1.6" fill="var(--paper)"/><path d="M9 27q13-1 19-9M15 27q8 0 11-3" fill="none" stroke="var(--paper)" stroke-width="1.7" stroke-linecap="round"/><circle cx="14" cy="9" r="6" fill="var(--sun)"/></svg>Bird Wrapped <span>{{YEAR}}</span></a>
-<nav aria-label="Sections"><a href="#listen">Listen</a><a href="#year">The year</a><a href="#birds">Birds</a><a href="#gallery">Portraits</a></nav>
+<nav aria-label="Sections"><a href="#listen">Listen</a><a id="sunriseLink" href="#sunrise" hidden>Sunrise</a><a href="#year">The year</a><a href="#birds">Birds</a><a href="#gallery">Portraits</a></nav>
 </header>
 <main>
 <section id="listen" class="wrap" aria-labelledby="title">
@@ -58,6 +58,29 @@
 <section id="picks" class="tint" hidden>
 <div class="wrap"><div class="heading"><div><small>Close listening</small><h2 id="pickTitle">Calls to keep</h2></div>
 <button class="outline" id="playAll">Play all</button></div><div id="featured"></div></div>
+</section>
+<section class="wrap block" id="sunrise" aria-labelledby="sunriseTitle" hidden>
+<div class="dawnStory">
+    <div class="dawnCopy">
+        <small id="dawnTotal"></small>
+        <h2 id="sunriseTitle">Who sang first?</h2>
+        <p id="storyLine" role="status" aria-atomic="true"></p>
+        <div class="switches" id="dawnTabs" role="group" aria-label="Compare birds around sunrise">
+            <button type="button" aria-pressed="true">First heard</button>
+            <button type="button" aria-pressed="false">Most mornings</button>
+            <button type="button" aria-pressed="false">Most events</button>
+        </div>
+        <p class="aside">Samples come from the sunrise window. A bird can lead the chart even when its recording is missing.</p>
+    </div>
+    <div class="dawnChart">
+        <h3 id="measure"></h3>
+        <ol id="morningLeaders" aria-labelledby="measure"></ol>
+    </div>
+</div>
+<details><summary>How we counted</summary>
+    <p>We counted detections from 45 minutes before local sunrise to 90 minutes after it. The earliest labels share first place when they tie. The recorder may have missed earlier birds.</p>
+    <p>Each label counts once per morning in the second view. For events, we grouped the next 60 seconds of detections of the same label with the first, starting a new event at the minute mark or later. One bird can trigger several events.</p>
+</details>
 </section>
 <section class="wrap block" id="year">
 <small>Year in sound · {{YEAR}}</small>

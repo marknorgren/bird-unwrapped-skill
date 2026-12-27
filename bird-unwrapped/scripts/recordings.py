@@ -3,7 +3,7 @@ import argparse
 import array
 from collections import defaultdict
 import csv
-from datetime import datetime
+from datetime import datetime, timedelta
 import json
 import os
 from pathlib import Path
@@ -13,7 +13,7 @@ import wave
 
 import ambience
 from fieldbook import (convert, digest, integer, number, read_csv, require, safe,
-                       validate, THEMES)
+                       validate, THEMES, dawn_offset, sunrise_table)
 from pi_reader import MAX_FOCUSED, matches, spread_dates
 
 RATE = ambience.RATE
@@ -101,8 +101,10 @@ def write_json(path, value):
         json.dump(value,f,indent=2,allow_nan=False)
 
 
-def review(source, directory, year, output, *, theme="field", model=None, approved=None, report=True, focus=None):
-    book = validate(read_csv(source,year,theme))
+def review(source, directory, year, output, *, theme="field", model=None, approved=None,
+           report=True, focus=None, sunrises=None):
+    calendar = sunrise_table(sunrises, year, theme)
+    book = validate(read_csv(source,year,theme,sunrises))
     if focus is not None:
         require(focus.isprintable() and 1 <= len(focus.strip()) <= 100, "Choose one full species name")
         focus = focus.strip()
@@ -129,6 +131,10 @@ def review(source, directory, year, output, *, theme="field", model=None, approv
         primary = [r for r in queue if r["bird"] in selected]
         others = [r for r in queue if r["bird"] not in selected] if lookup else []
         queue = spread_dates(primary, lambda r: r["at"][:10]) + others
+    if calendar is not None:
+        queue.sort(key=lambda row: dawn_offset(datetime.fromisoformat(row["at"]), calendar) is None)
+    elif theme == "night":
+        queue.sort(key=lambda row: 6 <= datetime.fromisoformat(row["at"]).hour < 20)
     for position, candidate in enumerate(queue, 1):
         if focus and len(queue) > 25 and (position == 1 or position % 50 == 0):
             print(f"Checking recording {position:,} of {len(queue):,} locally…", flush=True)
@@ -162,6 +168,8 @@ def review(source, directory, year, output, *, theme="field", model=None, approv
                  missing_files=missing, skipped_rows=skipped, unsupported=unsupported,
                  primary=[r for name in sorted(rows) for r in rows[name]],
                  background=[r for name in sorted(other) for r in other[name]])
+    if calendar is not None:
+        sheet["sunrises_sha256"] = digest(sunrises.read_bytes())
     write_json(output, sheet)
     if report:
         labels = sum(bool(group) for group in rows.values())
@@ -217,6 +225,8 @@ def choose(sheet, directory, output, previous=None):
         kept = json.loads(previous.read_text())
         require(all(rows[k]==kept[k] for k in ("input_sha256","theme","year")),
                 "Use a sheet from the same input, theme and year")
+        require(rows.get("sunrises_sha256") == kept.get("sunrises_sha256"),
+                "Use the same sunrise calendar in both reviews")
         rows["primary"] = kept["primary"]
         if "sequence" in kept:
             rows["sequence"] = kept["sequence"]
@@ -267,6 +277,68 @@ def choose(sheet, directory, output, previous=None):
     print(len(filled),"labels selected. Recheck the assembled recordings before export.")
 
 
+def default_plan(rows, theme, calendar, seconds):
+    """Select from reviewed direct cuts only. All other clips stay playable individually."""
+    if theme == "field":
+        return list(range(len(rows)))
+    eligible = []
+    for i, row in enumerate(rows):
+        at = datetime.fromisoformat(row["at"])
+        if theme == "night":
+            if at.hour >= 20 or at.hour < 6:
+                eligible.append((i, (at-timedelta(hours=6)).date()))
+        else:
+            offset = dawn_offset(at, calendar)
+            if offset is not None or (calendar is None and 3 <= at.hour < 10):
+                eligible.append((i, offset if offset is not None else at))
+    require(eligible, f"No reviewed {theme} cuts. Check local times or choose a sequence by hand.")
+    distinct = {}
+    for i, position in eligible:
+        distinct.setdefault(rows[i]["sha256"], (i, position))
+    eligible = list(distinct.values())
+    if theme == "night":
+        eligible = spread_dates(eligible, lambda pair: pair[1])
+    else:
+        eligible = spread_dates(eligible, lambda pair: rows[pair[0]]["bird"])
+    chosen = []
+    used = 0
+    for i, position in eligible:
+        row = rows[i]
+        # Keep breathing room even with unusually long excerpts.
+        duration = row["frames"]
+        rest = (15 if theme == "night" and seconds >= 60 else 1) * RATE
+        if used+duration+rest > seconds*RATE:
+            continue
+        chosen.append((i, position))
+        used += duration + rest
+        if len(chosen) == (11 if theme == "night" else 45):
+            break
+    require(chosen, "Choose a longer loop or a shorter approved cut")
+    if theme == "dawn":
+        chosen.sort(key=lambda pair: pair[1])
+    return [i for i, position in chosen]
+
+
+def gap_offsets(room, count, theme):
+    """Cumulative quiet frames before each call. Split the first rest across the seam."""
+    if theme == "field":
+        return [round(room*(i+.5)/count) for i in range(count)]
+    if theme == "night":
+        weights = [1, .54, 1.31, .82, 1.43, .67, 1.2, .55, 1.42, .88, 1.18]
+        weights = [weights[i % len(weights)] for i in range(count)]
+        minimum = min(15*RATE, room//count)
+    else:
+        # A few early voices, a denser middle, then a gentle return to quiet.
+        weights = [1 + 2*(2*i/count-1)**2 for i in range(count)]
+        minimum = 0
+    scale = (room-minimum*count)/sum(weights)
+    gaps = [minimum+w*scale for w in weights]
+    offsets = [gaps[0]/2]
+    for gap in gaps[1:]:
+        offsets.append(offsets[-1]+gap)
+    return [round(n) for n in offsets]
+
+
 def arrange(book,folder,seconds,plan,bed):
     integer(seconds,10,600)
     require(type(plan) is list and 0<len(plan)<=100,"Choose 1–100 reviewed primary clips")
@@ -279,7 +351,7 @@ def arrange(book,folder,seconds,plan,bed):
             sounds.append(f.readframes(f.getnframes()))
     room = seconds*RATE-sum(len(p)//2 for p in sounds)
     require(room>=RATE, "Choose a longer mix or fewer calls")
-    # The combined gap across the loop boundary equals one internal gap.
+    # Treat the ambience first. No filter ever sees the reviewed foreground.
     if bed is None:
         base = array.array("h",[0])*(seconds*RATE)
     else:
@@ -293,11 +365,11 @@ def arrange(book,folder,seconds,plan,bed):
         level = min(1,4600/max(1,max(abs(s) for s in base)))
         for i,v in enumerate(base):
             base[i]=round(v*level*min(1,i/4800,(len(base)-1-i)/4800))
-    gap = room/len(sounds)
+    offsets = gap_offsets(room, len(sounds), book["theme"])
     elapsed = 0
     cues = []
     for j, (k,raw) in enumerate(zip(plan,sounds)):
-        offset = elapsed+round(gap*(j+.5))
+        offset = elapsed+offsets[j]
         segment = array.array("h",raw)
         if os.sys.byteorder!="little":
             segment.byteswap()
@@ -306,7 +378,7 @@ def arrange(book,folder,seconds,plan,bed):
         elapsed+=len(segment)
         clip = book["clips"][k]
         cues.append(dict(start=offset/RATE,end=(offset+len(segment))/RATE,
-                         **{key:clip[key] for key in ("bird","month","period","text")}))
+                         clip=k, **{key:clip[key] for key in ("bird","month","period","text")}))
     if os.sys.byteorder!="little":
         base.byteswap()
     write_wav(folder/"track.wav",base.tobytes())
@@ -314,10 +386,20 @@ def arrange(book,folder,seconds,plan,bed):
                               cues=cues,features=plan[:5]))
 
 
-def assemble(source,directory,sheet,folder,seconds=None,bed=None):
+def assemble(source,directory,sheet,folder,seconds=None,bed=None,sunrises=None):
     rows = json.loads(sheet.read_text())
     require(rows["input_sha256"] == digest(source.read_bytes()),"CSV changed since review")
-    book = read_csv(source,rows["year"],rows["theme"])
+    require(rows.get("sunrises_sha256") == (digest(sunrises.read_bytes()) if sunrises else None),
+            "Supply the same sunrise calendar used for review")
+    calendar = sunrise_table(sunrises, rows["year"], rows["theme"])
+    book = read_csv(source,rows["year"],rows["theme"],sunrises)
+    if bed is not None and seconds is None:
+        require(book["theme"] in ("night", "dawn"), "Use --seconds with field ambience")
+        seconds = 300
+    if seconds is not None:
+        integer(seconds,10,600)
+    leaders = {r["bird"]:r for r in book.get("dawn", {}).get("rows", [])}
+    primary = []
     takes,_ = entries(source,directory,rows["year"])
     by_row = {r["row"]:r for r in takes}
     folder.mkdir(mode=0o700,parents=True,exist_ok=False)
@@ -332,15 +414,21 @@ def assemble(source,directory,sheet,folder,seconds=None,bed=None):
             sha,pcm = decode(local(directory,original["file"]))
             require(sha==item["sha256"],"Recording changed since review")
             output = f"call-{len(book['clips'])}.wav"
-            write_wav(folder/output,trimmed(pcm,item["start"],item["end"]))
+            cut = trimmed(pcm,item["start"],item["end"])
+            write_wav(folder/output,cut)
             row = dict(bird=item["bird"],audio=output,month=original["month"],
                        period=original["period"],text=safe(item["text"]))
             if category=="background":
                 row["source"]=name
+            else:
+                primary.append(dict(original, sha256=digest(pcm), frames=len(cut)//2))
+                if dawn_offset(datetime.fromisoformat(original["at"]), calendar) is not None:
+                    leaders[name].setdefault("clip", len(book["clips"]))
             book["clips"].append(row)
     require(book["clips"],"No reviewed clips. Use draft for a silent edition.")
     if seconds is not None:
-        plan = rows.get("sequence",[i for i,c in enumerate(book["clips"]) if "source" not in c])
+        plan = (rows["sequence"] if "sequence" in rows
+                else default_plan(primary, book["theme"], calendar, seconds))
         arrange(book,folder,seconds,plan,bed)
     write_json(folder/"book.json",validate(book))
     print(len(book["clips"]),"reviewed excerpts. Listen to the result before building.")
@@ -359,6 +447,7 @@ def main():
         p=sub.add_parser(verb)
         p.add_argument("csv",type=Path)
         p.add_argument("recordings",type=Path)
+        p.add_argument("--sunrises",type=Path,help="Same private Date,Sunrise CSV for review and assembly")
         if verb=="review":
             p.add_argument("year",type=int)
             p.add_argument("sheet",type=Path)
@@ -370,17 +459,16 @@ def main():
             p.add_argument("sheet",type=Path)
             p.add_argument("folder",type=Path)
             p.add_argument("--seconds",type=int)
-            p.add_argument("--ambience",type=Path)
+            p.add_argument("--ambience",type=Path,help="Reviewed quiet WAV. Dawn and night default to 300 seconds.")
     args=ap.parse_args()
     try:
         if args.command=="choose":
             choose(args.sheet,args.recordings,args.output,args.previous)
         elif args.command=="review":
             review(args.csv,args.recordings,args.year,args.sheet,theme=args.theme,
-                   model=args.model,approved=args.approved,focus=args.clip_species)
+                   model=args.model,approved=args.approved,focus=args.clip_species,sunrises=args.sunrises)
         else:
-            require(args.seconds is not None or args.ambience is None,"Use --seconds with --ambience")
-            assemble(args.csv,args.recordings,args.sheet,args.folder,args.seconds,args.ambience)
+            assemble(args.csv,args.recordings,args.sheet,args.folder,args.seconds,args.ambience,args.sunrises)
     except (EOFError,KeyboardInterrupt):
         ap.error("Review interrupted. Use a terminal for choose.")
     except (ValueError,KeyError,OSError,TypeError,IndexError,csv.Error,wave.Error,OverflowError) as e:

@@ -42,7 +42,8 @@ def parse_args():
     parser.add_argument('--source', choices=('auto', 'pi', 'go'), default='auto',
                         help='Use BirdNET-Pi when present, otherwise BirdNET-Go')
     parser.add_argument('--theme', choices=fieldbook.THEMES, default='field',
-                        help='Presentation only. No time-of-day filter.')
+                        help='Dawn or night prioritizes relevant clips. All detections still count.')
+    parser.add_argument('--sunrises', type=Path, help='Private local Date,Sunrise CSV for --theme dawn')
     parser.add_argument('--clips-per-species', type=int, default=0, metavar='N',
                         help='0–5 per label, or 1–500 with --clip-species (default 0)')
     parser.add_argument('--clip-species', help='Copy audio for one exact common or scientific name only')
@@ -56,6 +57,11 @@ def parse_args():
         parser.error('Use an SSH alias or user@host. Keep passwords, ports and URLs out of this command.')
     if not 1900 <= args.year <= 2200:
         parser.error('Use a calendar year between 1900 and 2200.')
+    if args.sunrises:
+        try:
+            fieldbook.sunrise_table(args.sunrises, args.year, args.theme)
+        except (OSError, csv.Error):
+            parser.error('Check the private local sunrise calendar.')
     if (args.source_id is not None or args.timezone) and args.source != 'go':
         parser.error('Use --source go with --source-id or --timezone.')
     if args.database and args.source == 'auto':
@@ -195,6 +201,8 @@ def collect(args, stage):
     # The remote command is constant. Options go into the trusted script on stdin.
     options = {k: vars(args)[k] for k in ('year', 'source', 'clips_per_species', 'timezone',
                                          'source_id', 'database', 'clips_dir', 'clip_species')}
+    # Only a preference crosses SSH. Exact sunrise times stay on this computer.
+    options['prefer'] = args.theme
     reader = Path(pi_reader.__file__).read_bytes() + f'\nrun({ascii(options)})\n'.encode()
     with subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                           stderr=subprocess.PIPE) as proc:
@@ -252,11 +260,12 @@ def main():
         stage.mkdir()
         engine, count, skipped = collect(args, stage)
         csv_path = stage / 'detections.csv'
-        book = fieldbook.validate(fieldbook.read_csv(csv_path, args.year, args.theme))
+        book = fieldbook.validate(fieldbook.read_csv(csv_path, args.year, args.theme, args.sunrises))
         fieldbook.build(book, stage, stage / 'site')
         if args.clips_per_species:
             sheet = recordings.review(csv_path, stage / 'takes', args.year, stage / 'candidates.json',
-                                      theme=args.theme, report=False, focus=args.clip_species)
+                                      theme=args.theme, report=False, focus=args.clip_species,
+                                      sunrises=args.sunrises)
         require(not output.exists() and not output.is_symlink(), 'Choose a new output folder.')
         stage.rename(output)
     label = 'BirdNET-Pi' if engine == 'pi' else 'BirdNET-Go'
@@ -264,6 +273,8 @@ def main():
                       quantity(book['days'], 'day')]))
     if skipped:
         print(f"Skipped {quantity(skipped, 'row')} without complete species labels.")
+    if 'dawn' in book:
+        print(quantity(book['dawn']['mornings'], 'morning') + ' with a detection around sunrise.')
     print(f'Open {output / "site/index.html"} for the silent recap.')
     if args.clips_per_species:
         if args.clip_species and not any(pi_reader.matches(args.clip_species, b['sci'], b['name'])

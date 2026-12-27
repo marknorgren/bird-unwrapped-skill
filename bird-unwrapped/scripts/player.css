@@ -326,3 +326,40 @@ button[disabled]{cursor:default;opacity:.8}
  .wave input{appearance:auto}
  .wave svg{display:none}
 }
+
+.dawnStory{display:grid;grid-template-columns:minmax(0,.94fr) minmax(0,1.06fr);align-items:center;gap:6%}
+.dawnCopy h2{margin:.75rem 0 1.05rem}
+#storyLine{font-size:1.15rem;max-width:39ch;min-height:4.8em}
+.dawnCopy .aside{font-size:.935rem;max-width:44ch}
+#dawnTabs{margin:1.3rem 0}
+#dawnTabs button{min-height:44px;padding-inline:.78rem;white-space:normal}
+#dawnTabs [aria-pressed=true]{text-decoration:underline;text-underline-offset:.22em}
+#measure{font-size:1.68rem;margin-bottom:1rem}
+#morningLeaders{padding:0;margin:0;list-style:none}
+.morningRow{display:grid;align-items:center;grid-template-columns:minmax(0,1fr) auto 7rem;gap:1rem;padding:.65rem 0;border-top:1px solid var(--line)}
+.morningRow button,.morningRow .hint{justify-self:end}
+.morningValue{text-align:right;font:600 1rem/1.5 var(--mono)}
+.morningName strong{font-weight:590}
+.morningRail,.morningBar{display:block;height:.49rem;border-radius:1rem}
+.morningRail{margin:.45rem 0 .1rem;background:var(--soft)}
+.morningBar{background:var(--accent)}
+#sunrise details p{padding-top:.65rem}
+.dawnChart{container-type:inline-size}
+.mast nav:has(#sunriseLink:not([hidden])){flex-wrap:wrap;gap:.15rem 1rem}
+@media(max-width:800px){
+ .dawnStory{display:block}.dawnCopy{padding-bottom:1.75rem}#storyLine{min-height:0}
+}
+@media(max-width:540px),(min-width:801px) and (max-width:1000px){
+ #dawnTabs{border:0;gap:.5rem;padding:0;background:none}
+ #dawnTabs button{font-size:.85rem;padding:.5rem .6rem;border:1px solid var(--border)}
+ .morningRow{gap:.7rem}
+}
+@container(max-width:20rem){
+ .morningRow{grid-template-columns:minmax(0,1fr) auto}
+ .morningRow button,.morningRow .hint{grid-column:1/-1;justify-self:start}
+}
+@media(forced-colors:active){
+ .morningBar{background:Highlight;forced-color-adjust:none}
+ .morningRail{outline:1px solid ButtonText}
+ #dawnTabs [aria-pressed=true]{outline:2px solid Highlight}
+}
