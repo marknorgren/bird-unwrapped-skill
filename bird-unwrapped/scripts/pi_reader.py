@@ -15,6 +15,7 @@ import stat
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 MAX_ROWS = 1_000_000
+MAX_FOCUSED = 500
 MAX_CLIP = 8 * 1024 * 1024
 MAX_AUDIO = 96 * 1024 * 1024
 AUDIO = {'mp3', 'wav', 'flac', 'ogg', 'opus', 'aac', 'm4a'}
@@ -114,10 +115,29 @@ def read_clip(root, path, remaining):
         os.close(parent)
 
 
+def matches(target, sci, common):
+    """Match full labels, including scientific names when the common name is absent."""
+    return not target or target.casefold() in (sci.strip().casefold(), common.strip().casefold())
+
+
+def spread_dates(items, date_of):
+    """Offer one high-confidence recording per day before second choices."""
+    seen = Counter()
+
+    def position(item):
+        day = date_of(item)
+        seen[day] += 1
+        return seen[day]
+
+    # Python's stable sort preserves confidence order within each pass.
+    return sorted(items, key=position)
+
+
 def collect(options):
     source, database, root = station(options)
     year = options['year']
     limit = options['clips_per_species']
+    target = options.get('clip_species')
     send('source', source)
     candidates = []
     count = skipped = 0
@@ -133,8 +153,8 @@ def collect(options):
             if count > MAX_ROWS:
                 raise Stop('large')
             send('row', day, clock, sci.strip(), common.strip(), float(score))
-            if limit and path:
-                candidates.append((count, sci, path))
+            if limit and path and matches(target, sci, common):
+                candidates.append((count, target or sci.strip(), path, day))
     if not count:
         raise Stop('empty')
 
@@ -142,7 +162,9 @@ def collect(options):
     seen = set()
     kept = Counter()
     budget = MAX_AUDIO
-    for index, sci, path in candidates:
+    if target:
+        candidates = spread_dates(candidates, lambda item: item[3])
+    for index, sci, path, _ in candidates:
         if kept[sci] >= limit or path in seen or budget <= 0:
             continue
         seen.add(path)

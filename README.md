@@ -74,6 +74,15 @@ changing any services. It uses Python 3.11+ with SQLite on the Pi.
 The importer prefers BirdNET-Pi when both stores exist. Use `--source go`
 to choose BirdNET-Go. For audio, use a fresh folder and add
 `--clips-per-species 2` to prepare a private listening queue.
+
+Want to hear just one bird? This keeps the whole year's counts and copies
+up to 24 Common Loon recordings. The queue offers different dates first.
+Listen for full phrases and check local times before keeping night calls.
+
+```sh
+python3 scripts/from_pi.py gardenpi 2026 ~/BirdRecaps/loons-2026 --clip-species "Common Loon" --clips-per-species 24 --theme night
+```
+
 The [Raspberry Pi guide](bird-unwrapped/references/raspberry-pi.md) covers
 SSH access, custom paths, timezones, clip review and building a mix.
 If all you have is a CSV, follow [the local workflow](#use-your-own-recordings).

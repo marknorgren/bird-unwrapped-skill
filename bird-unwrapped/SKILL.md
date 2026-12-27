@@ -24,7 +24,13 @@ Never discover hosts, install software, change access or upload inputs.
   both stores are present unless the owner chooses Go. Never add the
   two totals together. Report the source used and any coverage limits.
   Fetch no audio for a silent request. When copying recordings is authorized,
-  include `--clips-per-species 2` and the chosen `--theme` on the initial run.
+  use `--clips-per-species 2` for a general sampler. For a single bird, use
+  `--clip-species "Common Loon" --clips-per-species 24 --theme night`,
+  substituting the requested species and an authorized limit. This keeps all
+  labels in the counts and copies only that species' audio. The theme sets
+  the presentation. Check station-local times yourself for nighttime requests.
+  The focused queue offers different dates first. Listen for overlapping
+  files from the same exchange and avoid playing a phrase twice.
   Use the resulting `detections.csv`, `takes/` and `candidates.json` for
   the listening pass. If the connection or read fails, report the problem
   and offer a local export. Never describe a failed import as an empty year.

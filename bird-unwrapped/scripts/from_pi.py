@@ -11,7 +11,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
-from threading import Timer
+from threading import Thread, Timer
 
 sys.dont_write_bytecode = True
 import fieldbook
@@ -41,9 +41,11 @@ def parse_args():
     parser.add_argument('output', type=Path, help='New private local folder')
     parser.add_argument('--source', choices=('auto', 'pi', 'go'), default='auto',
                         help='Use BirdNET-Pi when present, otherwise BirdNET-Go')
-    parser.add_argument('--theme', choices=fieldbook.THEMES, default='field')
-    parser.add_argument('--clips-per-species', type=int, choices=range(6), default=0,
-                        help='Copy up to this many recordings per species for review (default 0)')
+    parser.add_argument('--theme', choices=fieldbook.THEMES, default='field',
+                        help='Presentation only. No time-of-day filter.')
+    parser.add_argument('--clips-per-species', type=int, default=0, metavar='N',
+                        help='0–5 per label, or 1–500 with --clip-species (default 0)')
+    parser.add_argument('--clip-species', help='Copy audio for one exact common or scientific name only')
     parser.add_argument('--timezone', help='BirdNET-Go only. IANA zone, defaults to Pi local time')
     parser.add_argument('--source-id', type=int, help='One numeric BirdNET-Go audio source ID')
     parser.add_argument('--database', help='Absolute SQLite path on the Pi, requires --source pi or go')
@@ -58,6 +60,14 @@ def parse_args():
         parser.error('Use --source go with --source-id or --timezone.')
     if args.database and args.source == 'auto':
         parser.error('Choose --source pi or --source go with --database.')
+    if args.clip_species is not None:
+        if not args.clip_species.isprintable() or not 1 <= len(args.clip_species.strip()) <= 100:
+            parser.error('Use one common or scientific name for --clip-species.')
+        args.clip_species = args.clip_species.strip()
+        if not 1 <= args.clips_per_species <= pi_reader.MAX_FOCUSED:
+            parser.error('With --clip-species, specify --clips-per-species from 1 to 500.')
+    elif not 0 <= args.clips_per_species <= 5:
+        parser.error('Use --clips-per-species from 0 to 5, or select one species with --clip-species.')
     if args.clips_dir and not args.clips_per_species:
         parser.error('Use --clips-dir only with --clips-per-species above zero.')
     for path in (args.database, args.clips_dir):
@@ -95,6 +105,7 @@ def receive(stream, args, stage):
     count = total_bytes = 0
     engine = finished = None
     files = {}
+    eligible = set()
     if args.clips_per_species:
         (stage / 'takes').mkdir()
     with tempfile.TemporaryFile(mode='w+', newline='', encoding='utf-8', dir=stage) as rows:
@@ -118,15 +129,21 @@ def receive(stream, args, stage):
                 fieldbook.number(score, 0, 1)
                 writer.writerow(item[1:])
                 count += 1
+                if args.clip_species and pi_reader.matches(args.clip_species, sci, name):
+                    eligible.add(count)
             elif kind == 'clip':
                 require(args.clips_per_species and len(item) == 4, BAD_REPLY)
                 _, index, ext, data = item
                 fieldbook.integer(index, 1, count)
+                if args.clip_species:
+                    require(index in eligible and len(files) < args.clips_per_species, BAD_REPLY)
                 require(index not in files and ext in pi_reader.AUDIO and isinstance(data, str), BAD_REPLY)
                 raw = base64.b64decode(data, validate=True)
                 total_bytes += len(raw)
                 require(0 < len(raw) <= pi_reader.MAX_CLIP and total_bytes <= pi_reader.MAX_AUDIO, BAD_REPLY)
                 files[index] = keep_clip(stage, index, ext, raw)
+                if args.clip_species and len(files) % 50 == 0:
+                    print(f"Received {len(files):,} recordings for local review…", flush=True)
             else:
                 require(kind == 'done' and len(item) == 3 and item[1] == count and count, BAD_REPLY)
                 fieldbook.integer(item[2])
@@ -142,6 +159,32 @@ def receive(stream, args, stage):
     return engine, count, finished
 
 
+def ssh_reason(code, diagnostic):
+    """Give actionable categories without reflecting logins, paths or remote text."""
+    message = diagnostic.lower()
+    if code == 127 or b'python3: not found' in message or b'no module named' in message:
+        return 'Check Python 3.11+ with SQLite on the Pi, or use a local CSV.'
+    if code == -9:
+        return 'SSH transfer timed out. Request fewer clips or use a local CSV.'
+    if b'host key verification failed' in message or b'host identification has changed' in message:
+        return 'SSH could not verify the host key. Stop and verify the Pi with its owner.'
+    if b'permission denied' in message or b'authentication failed' in message:
+        return 'SSH login failed. Check the existing account and agent identity.'
+    if b'could not resolve' in message:
+        return 'SSH could not resolve the host. Check the alias and network.'
+    if any(s in message for s in (b'connection closed', b'connection reset', b'closed by remote host')):
+        return 'The SSH connection closed before the import finished. Check access or use a local export.'
+    if any(s in message for s in (b'connection refused', b'timed out', b'no route', b'unreachable')):
+        return 'SSH could not reach the Pi. Check its network and SSH service or use a local export.'
+    return ACCESS
+
+
+def drain_errors(stream, diagnostic):
+    # Keep only a small prefix in memory and drain the pipe even on noisy connections.
+    while chunk := stream.read(4096):
+        diagnostic.extend(chunk[:8192 - len(diagnostic)])
+
+
 def collect(args, stage):
     command = ['ssh', '-T', '-a', '-x', '-o', 'BatchMode=yes', '-o', 'StrictHostKeyChecking=yes',
                '-o', 'UpdateHostKeys=no', '-o', 'ConnectTimeout=15', '-o', 'ClearAllForwardings=yes',
@@ -151,10 +194,13 @@ def collect(args, stage):
     command += ['--', args.host, 'python3 -I -B -']
     # The remote command is constant. Options go into the trusted script on stdin.
     options = {k: vars(args)[k] for k in ('year', 'source', 'clips_per_species', 'timezone',
-                                         'source_id', 'database', 'clips_dir')}
+                                         'source_id', 'database', 'clips_dir', 'clip_species')}
     reader = Path(pi_reader.__file__).read_bytes() + f'\nrun({ascii(options)})\n'.encode()
     with subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                          stderr=subprocess.DEVNULL) as proc:
+                          stderr=subprocess.PIPE) as proc:
+        diagnostic = bytearray()
+        reader_thread = Thread(target=drain_errors, args=(proc.stderr, diagnostic), daemon=True)
+        reader_thread.start()
         timeout = Timer(300, proc.kill)
         timeout.start()
         try:
@@ -164,13 +210,19 @@ def collect(args, stage):
             require(proc.wait() == 0, ACCESS)
             return result
         except (BrokenPipeError, ValueError) as exc:
-            if proc.poll() in (255, 127, -9) or isinstance(exc, BrokenPipeError):
-                raise ValueError(ACCESS) from None
+            if str(exc) == ACCESS or isinstance(exc, BrokenPipeError) or proc.poll() in (255, 127, -9):
+                try:
+                    code = proc.wait(timeout=1)
+                except subprocess.TimeoutExpired:
+                    code = proc.poll()
+                reader_thread.join(timeout=1)
+                raise ValueError(ssh_reason(code, diagnostic)) from None
             raise
         finally:
             timeout.cancel()
             if proc.poll() is None:
                 proc.kill()
+            reader_thread.join(timeout=1)
 
 
 def quantity(value, unit):
@@ -204,7 +256,7 @@ def main():
         fieldbook.build(book, stage, stage / 'site')
         if args.clips_per_species:
             sheet = recordings.review(csv_path, stage / 'takes', args.year, stage / 'candidates.json',
-                                      theme=args.theme, report=False)
+                                      theme=args.theme, report=False, focus=args.clip_species)
         require(not output.exists() and not output.is_symlink(), 'Choose a new output folder.')
         stage.rename(output)
     label = 'BirdNET-Pi' if engine == 'pi' else 'BirdNET-Go'
@@ -214,6 +266,9 @@ def main():
         print(f"Skipped {quantity(skipped, 'row')} without complete species labels.")
     print(f'Open {output / "site/index.html"} for the silent recap.')
     if args.clips_per_species:
+        if args.clip_species and not any(pi_reader.matches(args.clip_species, b['sci'], b['name'])
+                                         for b in book['birds']):
+            print('No matching species in this year. Check the full common or scientific name.')
         show_queue(output, sheet, len(book['birds']))
     print('Keep the working folder private.')
 
