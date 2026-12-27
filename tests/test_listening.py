@@ -11,7 +11,7 @@ import unittest
 import wave
 from unittest.mock import patch
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "bird-unwrapped/scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "bird-wrapped/scripts"))
 import fieldbook as f
 import recordings as rec
 

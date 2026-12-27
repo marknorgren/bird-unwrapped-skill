@@ -11,7 +11,7 @@ containing `SKILL.md` and `scripts/`.
 
 Replace `gardenpi` with your own SSH alias or `user@host` and change the year.
 
-> Use $bird-unwrapped to make a private 2026 recap from my Pi at gardenpi.
+> Use $bird-wrapped to make a private 2026 recap from my Pi at gardenpi.
 > Read detections only over SSH. Give me the offline site and tell me how many
 > days have records.
 

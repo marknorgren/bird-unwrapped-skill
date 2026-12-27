@@ -47,7 +47,7 @@ For a custom demo, pass `--input` a folder containing `dawn/book.json` and
 `night/book.json` with each book’s local media. The demo page expects a
 credited portrait and a direct excerpt of the American Goldfinch in the
 morning and the Common Loon at night. For other species and your own
-recordings, follow the [input guide](../bird-unwrapped/references/inputs.md).
+recordings, follow the [input guide](../bird-wrapped/references/inputs.md).
 
 The [Pi tests](../tests/test_from_pi.py) run the SSH reader against invented
 station data without a network or microphone. The
@@ -64,4 +64,4 @@ exports and recording review sheets stay private. Reference portraits retain
 their credits and source links in the recaps.
 
 Audio is excluded from the MIT license. See [media rights](../MEDIA-RIGHTS.md)
-and the [privacy checklist](../bird-unwrapped/references/privacy.md).
+and the [privacy checklist](../bird-wrapped/references/privacy.md).

@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from zoneinfo import ZoneInfo
 
-SCRIPTS = Path(__file__).resolve().parents[1] / "bird-unwrapped/scripts"
+SCRIPTS = Path(__file__).resolve().parents[1] / "bird-wrapped/scripts"
 sys.path.insert(0, str(SCRIPTS))
 import fieldbook
 import season

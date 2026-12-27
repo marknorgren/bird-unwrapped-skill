@@ -14,7 +14,7 @@ import unittest
 import wave
 
 ROOT = Path(__file__).resolve().parents[1]
-IMPORT = ROOT / 'bird-unwrapped/scripts/from_pi.py'
+IMPORT = ROOT / 'bird-wrapped/scripts/from_pi.py'
 SSH = '''#!/usr/bin/env python3
 import json, os, sys
 from pathlib import Path

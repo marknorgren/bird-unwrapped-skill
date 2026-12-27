@@ -13,10 +13,10 @@ def main():
     parser.add_argument('--output', type=Path, default=ROOT / 'build/first-site',
                         help='New folder for the example (defaults to build/first-site)')
     args = parser.parse_args()
-    renderer = ROOT / 'bird-unwrapped/scripts/fieldbook.py'
+    renderer = ROOT / 'bird-wrapped/scripts/fieldbook.py'
     sample = ROOT / 'examples/synthetic.csv'
     if not renderer.is_file() or not sample.is_file():
-        parser.exit(1, 'Extract the full project ZIP with bird-unwrapped, examples and tools together.\n')
+        parser.exit(1, 'Extract the full project ZIP with bird-wrapped, examples and tools together.\n')
     if args.output.exists() or args.output.is_symlink():
         parser.exit(1, f'{args.output} already exists. Nothing was overwritten. '
                        'Choose a new folder with --output.\n')
