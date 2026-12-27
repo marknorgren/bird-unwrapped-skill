@@ -1,6 +1,7 @@
-# Bird Unwrapped
+# Bird Wrapped
 
-Turn a year of [BirdNET](https://birdnet.cornell.edu/) detections into a listening guide you can open offline.
+Think [Spotify Wrapped](https://en.wikipedia.org/wiki/Spotify_Wrapped) for the birds your recorder heard.
+Bird Wrapped turns a year of [BirdNET](https://birdnet.cornell.edu/) detections into an offline listening guide.
 Follow the portraits as a mix plays, jump to a favorite call or see which
 species turned up most often. You choose which recordings to copy and share.
 
@@ -43,7 +44,7 @@ behind the detections.
   in Docker. It listens to a copy of the same microphone stream and keeps
   its own detection history.
 
-You only need one of those recorders. Bird Unwrapped runs on your computer
+You only need one of those recorders. Bird Wrapped runs on your computer
 and reads one history at a time. If both systems heard the same robin,
 adding their counts together could count one call twice.
 
