@@ -1,7 +1,7 @@
 # Bird Wrapped
 
-Think Spotify Wrapped for the birds your recorder heard. Bird Wrapped turns
-a year of [BirdNET](https://birdnet.cornell.edu/) detections into an offline listening guide.
+Think [Spotify Wrapped](https://en.wikipedia.org/wiki/Spotify_Wrapped) for the birds your recorder heard.
+Bird Wrapped turns a year of [BirdNET](https://birdnet.cornell.edu/) detections into an offline listening guide.
 Follow the portraits as a mix plays, jump to a favorite call or see which
 species turned up most often. You choose which recordings to copy and share.
 
